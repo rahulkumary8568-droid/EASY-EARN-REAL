@@ -559,7 +559,7 @@ var T1=[["game","#6EE7B7,#047857","Games","games"],["clip","#5B8CFF,#2438C8","Su
 function tl2(k){if(k=="quiz")quiz();else if(k=="lead")lead();else if(k.indexOf(":")>0){var a=k.split(":");S.t.e=a[1];go(a[0])}else go(k)}
 function tiles(a){return a.map(function(x){return '<button onclick="tl2(\''+x[3]+'\')">'+ti(x[0],x[1])+x[2]+'</button>'}).join("")}
 var P={
-home:function(){var mn=S.pro?10:20;return '<div class="band"><div class="hd2"><div class="logo">'+emb(38)+wm(118)+'</div><div class="row" style="gap:7px"><button class="ib sm" aria-label="Menu" onclick="go(\'profile\')">'+ic("grid",18)+'</button><button class="ib sm" aria-label="Search" onclick="toast(\'Search (demo)\')">'+ic("search",18)+'</button><button class="ib sm" aria-label="Notifications" onclick="toast(\'3 new notifications (demo)\')">'+ic("bell",18)+'<i class="bd">3</i></button><button class="avs" aria-label="Profile" onclick="go(\'profile\')">'+eeAv()+'</button></div></div>'+carousel()+
+home:function(){var mn=S.pro?10:20;return '<div class="band"><div class="hd2"><div class="logo">'+emb(38)+wm(118)+'</div><div class="row" style="gap:7px"><button class="ib sm" aria-label="Menu" onclick="go(\'profile\')">'+ic("grid",18)+'</button><button class="ib sm" aria-label="Search" onclick="toast(\'Search (demo)\')">'+ic("search",18)+'</button><button class="ib sm" aria-label="Notifications" onclick="toast(\'No new notifications\')">'+ic("bell",18)+'</button><button class="avs" aria-label="Profile" onclick="go(\'profile\')">'+eeAv()+'</button></div></div>'+carousel()+
  '<div class="fc2"><button class="fc" onclick="go(\'spin\')"><b>Spin &amp; Win</b><span>Free daily spin</span><div class="mw"></div></button><button class="fc" onclick="go(\'refer\')"><b>Refer &amp; Earn</b><span>Invite friends</span><div class="il">'+GF+'</div></button></div><div class="sv">'+tiles(T1)+'</div><div class="sv2">'+tiles(T2)+'</div></div>'+
  '<div class="acct"><b>'+(S.pro?"👑 Premium":"Free")+' · Level '+S.lv+'</b><div class="num">🪙 '+Math.floor(S.dualPlay)+'</div><div class="mu">Play Coins · no cash value</div><div class="mu">Cash Balance ₹'+S.dualCash.toFixed(2)+'</div><button class="rp" onclick="go(\'wallet\')">Wallet</button></div>'+
  streakCard()+'<div class="h">Today\'s quests<small onclick="go(\'earn\')">See all</small></div>'+quest("bulb","#FFD94A,#F08A00","Daily quiz","5 questions · Skill + earn",5,S.qz,1,"quiz()")+quest("game","#6EE7B7,#047857","Play 3 games","Any free game",3,Math.min(S.gm,3),3,"go('games')")+quest("play","#5B8CFF,#2438C8","Watch an ad","Optional · watch fully",5,S.done.e0?1:0,1,"task(0)")+
@@ -988,7 +988,7 @@ body:not(.ee-royal) .tabs button:not(.on) {background:#ffffff0d !important;color
 </style>
 <div id="eeLoginGate"><div class="lgcard"><div style="font-size:12px;letter-spacing:3px;color:#c4a8ff">WELCOME TO</div><h1>Easy Earn</h1>
 <button id="eeGoogle" style="background:#fff;color:#24134d">Continue with Google</button>
-<input id="eeEmail" type="email" placeholder="Email address" autocomplete="email"><input id="eePass" type="password" placeholder="Password" autocomplete="current-password">
+<input id="eeEmail" type="email" placeholder="Email address" autocomplete="email"><div style="position:relative"><input id="eePass" type="password" placeholder="Password" autocomplete="current-password"><span role="button" tabindex="0" aria-label="Show password" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);cursor:pointer;font-size:18px" onclick="var p=document.getElementById('eePass'),s=p.type=='password';p.type=s?'text':'password';this.textContent=s?'🙈':'👁️'">👁️</span></div>
 <button id="eeLogin" style="background:#7652d8;color:#fff">Log in with Email</button><button id="eeRegister" style="background:#2b1d55;color:#fff">Create New Account</button>
 <button id="eeForgot" style="background:none;color:#c4a8ff">Forgot Password?</button><p id="eeMsg" role="status"></p></div></div>
 
@@ -1071,5 +1071,15 @@ window.eeSetWallet=function(w){EE.w=w;eeRefresh()};
 ["claim","redeem","buy","dualBuy","dualWithdraw","sendW","dualSendW","goPro","upgradePro","coinPro","cashPro","cancelPro","rd"].forEach(function(n){if(typeof window[n]=="function")window[n]=function(){toast("Not available yet: secure backend required.")}});
 </script>
 <script type="module" src="./auth.js"></script>
+<script>
+/* mouse drag for the banner carousel */
+(function(){var c,x,l,moved;
+addEventListener("pointerdown",function(e){moved=false;if(e.pointerType!="mouse"||e.button)return;c=e.target.closest(".car");if(c){x=e.clientX;l=c.scrollLeft}});
+addEventListener("pointermove",function(e){if(!c)return;if(Math.abs(e.clientX-x)>5){moved=true;c.style.scrollSnapType="none";c.style.scrollBehavior="auto";c.scrollLeft=l-(e.clientX-x)}});
+addEventListener("pointerup",function(){if(c){c.style.scrollSnapType="";c.style.scrollBehavior=""}c=null});
+addEventListener("click",function(e){if(moved){e.stopPropagation();e.preventDefault();moved=false}},true);
+addEventListener("dragstart",function(e){if(e.target.closest&&e.target.closest(".car"))e.preventDefault()});
+})();
+</script>
 </body>
 </html>
