@@ -229,12 +229,12 @@ function eeUrl(u){u=String(u||"").trim();if(!u||/\s/.test(u))return null;if(!/^[
 function eeTile(p,icon,bg,label,share){var box='<span style="display:grid;place-items:center;width:44px;height:44px;margin:0 auto 6px;border-radius:10px;background:'+bg+';color:#fff;font-weight:700;font-size:22px">'+icon+'</span>'+eeEsc(label),css='style="display:block;width:64px;text-align:center;text-decoration:none;color:inherit;font-size:12px;cursor:pointer;word-break:break-word"';
  return p?'<a '+css+' target="_blank" rel="noopener" href="'+eeEsc(p.href)+'"'+(share?' onclick="eeShare(1)"':'')+'>'+box+'</a>':'<a '+css+' onclick="toast(\'Invalid link\')">'+box+'<div style="color:#f87171">Invalid</div></a>'}
 function eeLinkBox(share){var l=window.eeLinks&&window.eeLinks.filter(function(x){return !/^\s*banner|apk|(^|[^a-z])(qr|upi)([^a-z]|$)/i.test(x.title)}),m=window.eeLinkErr?"Links could not load. Check Firestore rules.":!l?"Loading links…":"",h="";
- if(!m){var used=[];
+ {var used=[];l=l||[];
   EE_SOC.forEach(function(k){var p=null;for(var i=0;i<l.length;i++){var q=eeUrl(l[i].url);if(q&&k[2].test(q.hostname)&&used.indexOf(l[i])<0){p=q;used.push(l[i]);break}}
-   h+=eeTile(p,p?'<i class="fa-brands fa-'+k[0]+'"></i>':"✕",p?k[3]:"#6b7280",k[1],share)});
+   h+=eeTile(p,'<i class="fa-brands fa-'+k[0]+'"></i>',k[3],k[1],share)});
   l.forEach(function(x){var t=String(x.title||""),q=eeUrl(x.url),fixed=EE_SOC.some(function(k){return t.toLowerCase().indexOf(k[0])>=0});
    if(used.indexOf(x)<0&&!fixed)h+=eeTile(q,q?eeEsc(t.charAt(0).toUpperCase()):"✕",q?"#7c3aed":"#6b7280",t,share)})}
- return '<div class="gl"><div class="mu" style="margin-bottom:12px">'+(share?"Share":"Follow us")+'</div>'+(m?'<div class="mu">'+m+'</div>':'<div class="shr" style="flex-wrap:wrap">'+h+'</div>')+'</div>'}
+ return '<div class="gl"><div class="mu" style="margin-bottom:12px">'+(share?"Share":"Follow us")+'</div>'+'<div class="shr" style="flex-wrap:wrap">'+h+'</div>'+(m?'<div class="mu">'+m+'</div>':'')+'</div>'}
 function eeMinW(){return S.pro?49:99}
 function eeEsc(s){return String(s).replace(/[&<>"']/g,function(c){return "&#"+c.charCodeAt(0)+";"})}
 function eeAv(){return '<svg viewBox="0 0 24 24" width="62%" height="62%" fill="currentColor" role="img" aria-label="Profile" style="vertical-align:middle"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/></svg>'}
@@ -1185,11 +1185,44 @@ html body .nv button.on{color:#f2cf6b!important;text-shadow:0 0 8px #ffd25a66!im
 html body :is(#_a#_b#_c,button:disabled){opacity:.6!important}
 
 /* lighter theme + light gold borders */
-html body :is(#_a#_b#_c,.ph){background:linear-gradient(180deg,#4a3a8c,#3a2d72)!important}
-html body :is(#_a#_b#_c,.band,.gl,.pm,.gc2,.fc,.q,.mn,.game-line,.intro,#om,.acct + .gl){background:linear-gradient(160deg,#6150a8,#4d3d91)!important;border-color:#ffe6a6!important}
+html body :is(#_a#_b#_c,.ph){background:linear-gradient(180deg,#3d2f78,#2e2360)!important}
+html body :is(#_a#_b#_c,.band,.gl,.pm,.gc2,.fc,.q,.mn,.game-line,.intro,#om,.acct + .gl){background:linear-gradient(160deg,#524393,#3f327c)!important;border-color:#ffe6a6!important}
 html body :is(#_a#_b#_c,.st div,.days div,.gl .gc2){background:#ffffff1a!important;border-color:#ffe6a699!important}
-html body :is(#_a#_b#_c,.nv){background:#453683!important;border-color:#ffe6a6!important}
+html body :is(#_a#_b#_c,.nv){background:#382b6e!important;border-color:#ffe6a6!important}
 html body{--mu:#e4dcff!important;--ln:#ffe6a680!important}
 </style>
+<style id="ee-light-dark">
+.ee-mode{width:32px;height:32px;flex:none;border-radius:10px;border:1px solid #fff3c9;background:#8564dc;color:#fff;font-size:15px;line-height:1;cursor:pointer;padding:0;box-shadow:0 0 8px #a97bff66}
+.hd2 .row{gap:5px!important}.hd2 .ib.sm,.hd2 .avs{width:32px!important;height:32px!important}.hd2 .logo{min-width:0;gap:5px}
+.hd .ee-mode{margin-left:auto;margin-right:6px}
+html.ee-light body :is(#_a#_b#_c,.ph){background:linear-gradient(180deg,#f4f0ff,#e6defc)!important;color:#241750!important}
+html.ee-light body :is(#_a#_b#_c,.band,.gl,.pm,.gc2,.fc,.q,.mn,.game-line,.intro,.acct + .gl){background:linear-gradient(160deg,#ffffff,#f3eeff)!important;border-color:#e6c467!important;color:#241750!important}
+html.ee-light body :is(#_a#_b#_c,.st div,.days div,.gl .gc2,.cmp){background:#ece5ff!important;border-color:#d9c27c!important;color:#241750!important}
+html.ee-light body :is(#_a#_b#_c,.nv){background:#fff!important;border-color:#e6c467!important}
+html.ee-light body{--mu:#584a86!important;--tx:#241750!important;--ln:#d9c27c!important}
+html.ee-light body .ph :is(.hd,.hd2,.h,.scr h2,.scr h3,.gk b,.pm b,.game-line b,.q b,.gl b,.num){color:#241750!important;text-shadow:none!important}
+html.ee-light body .ph :is(.acct,.acct b,.acct .num,.acct .mu,.car>div,.car>div h3,.ban,.ban b){color:#fff!important}
+html.ee-light body .nv button{color:#6247b5!important}
+html.ee-light body .nv button.on{color:#8a5a00!important;text-shadow:none!important}
+html.ee-light body .ph [style*="color:#34D399"]{color:#047857!important}
+html.ee-light body .ph .chip,html.ee-light body .ph .chip *{color:#fff!important}
+html.ee-light body .ph .gc,html.ee-light body .ph .q [style*="--g"],html.ee-light body .ph .q [style*="#FFC24B"],html.ee-light body .ph .q .gold{color:#8a5a00!important}
+</style>
+<script>
+(function(){
+ var H=document.documentElement,K='ee-light';
+ try{if(localStorage.getItem(K)==='1')H.classList.add(K)}catch(e){}
+ function label(b){var l=H.classList.contains(K);b.textContent=l?'🌙':'☀️';b.setAttribute('aria-label',l?'Dark mode':'Light mode')}
+ function add(){
+  document.querySelectorAll('.scr .hd2 .row,.scr .hd').forEach(function(h){
+   if(h.querySelector('.ee-mode'))return;
+   var b=document.createElement('button');b.type='button';b.className='ee-mode';label(b);
+   b.onclick=function(){var on=H.classList.toggle(K);try{localStorage.setItem(K,on?'1':'0')}catch(e){}document.querySelectorAll('.ee-mode').forEach(label)};
+   h.insertBefore(b,h.classList.contains('hd')?h.querySelector('.chip'):h.firstChild);
+  });
+ }
+ new MutationObserver(add).observe(document.getElementById('sc'),{childList:true,subtree:true});add();
+})();
+</script>
 </body>
 </html>
