@@ -521,7 +521,7 @@ function pauseGame(){if(GM.done||!GM.stop)return;PZ=PZ?0:1;var st=$("gst"),o=doc
 function stopGame(){clearInterval(GM.pre);clearInterval(GM.tm);GM.pre=null;GM.tm=null;if(GM.stop)GM.stop();GM.stop=null;GM.done=1;PZ=0;$("gm").classList.remove("on");$("gst").innerHTML=""}
 function finishGame(sc){if(GM.done)return;if(typeof sc!="number")sc=GM.score;var g=G[GM.i],k=[.8,1,1.3][GM.dfi];clearInterval(GM.pre);clearInterval(GM.tm);GM.pre=null;GM.tm=null;if(GM.stop)GM.stop();GM.stop=null;GM.done=1;PZ=0;var c=0,nb=setBest(g[0],sc),stars=c?"★★★":"☆☆☆";
  modal('<div class="trophy">★</div><div class="glow">'+g[0]+'</div><div style="font-size:26px;letter-spacing:6px;color:var(--g)">'+stars+'</div><div style="font-size:15px;margin-top:4px">Score <b style="color:var(--g);font-size:26px">'+sc+'</b>'+(nb?' <span class="lv">NEW BEST</span>':"")+'</div><div class="mu" style="margin-top:4px">'+(c?"+5 coins (pending)":"No coins this time. Try again!")+'</div>',"Continue",function(){ $("gm").classList.remove("on");$("gst").innerHTML="";S.gm++;S.roundCount=(S.roundCount||0)+1;var levelUp=(S.roundCount%2===0);if(levelUp){S.lv++;toast("Level "+S.lv+" unlocked")}var roundAds=S.pro?(S.roundCount%2===0?1:0):1;var totalAds=roundAds+(levelUp&&(!S.pro||S.lv%3===0)?2:0);if(totalAds)runGameAds(totalAds,function(watched){if(c&&watched)add(5,g[0],0,"games");render()});else{if(c)add(5,g[0],0,"games");render()}});}
-function runGameAds(n,done,allWatched){if(allWatched===undefined)allWatched=true;if(n<=0){if(done)done(allWatched);return}var total=5,elapsed=0,completed=false;modal('<b style="font-size:18px">Sponsored ad</b><div class="mu" style="margin:6px 0">Game transition ad · demo placement</div><div class="num" id="oc">5</div><div class="mu" id="admsg">Ad is playing. Next round unlocks after this transition.</div>',"Continue",function(){runGameAds(n-1,done,allWatched&&completed)},total);var b=$("ob"),c=$("oc"),msg=$("admsg");if(b){b.textContent="Please wait";b.disabled=true}var timer=setInterval(function(){elapsed++;var left=Math.max(0,total-elapsed);if(c)c.textContent=left?left:"✓";if(elapsed>=3&&b&&!completed){b.disabled=false;b.textContent="Skip ad";if(msg)msg.textContent="You can skip now; skipping gives no game coins for this round."}if(elapsed>=total){completed=true;clearInterval(timer);if(b){b.disabled=false;b.textContent="Continue"}if(msg)msg.textContent="Ad transition completed. No game coins are awarded. Ads are for game access/monetization only."}},1000);if(b){b.onclick=function(){clearInterval(timer);$("ov").classList.remove("on");var watched=completed;runGameAds(n-1,done,allWatched&&watched)}}}
+function runGameAds(n,done,allWatched){if(typeof window.eeShowRealAd!="function"){if(done)done(false);return}if(allWatched===undefined)allWatched=true;if(n<=0){if(done)done(allWatched);return}var total=5,elapsed=0,completed=false;modal('<b style="font-size:18px">Sponsored ad</b><div class="mu" style="margin:6px 0">Game transition ad · demo placement</div><div class="num" id="oc">5</div><div class="mu" id="admsg">Ad is playing. Next round unlocks after this transition.</div>',"Continue",function(){runGameAds(n-1,done,allWatched&&completed)},total);var b=$("ob"),c=$("oc"),msg=$("admsg");if(b){b.textContent="Please wait";b.disabled=true}var timer=setInterval(function(){elapsed++;var left=Math.max(0,total-elapsed);if(c)c.textContent=left?left:"✓";if(elapsed>=3&&b&&!completed){b.disabled=false;b.textContent="Skip ad";if(msg)msg.textContent="You can skip now; skipping gives no game coins for this round."}if(elapsed>=total){completed=true;clearInterval(timer);if(b){b.disabled=false;b.textContent="Continue"}if(msg)msg.textContent="Ad transition completed. No game coins are awarded. Ads are for game access/monetization only."}},1000);if(b){b.onclick=function(){clearInterval(timer);$("ov").classList.remove("on");var watched=completed;runGameAds(n-1,done,allWatched&&watched)}}}
 
 /* ---------- app ---------- */
 var S={av:0,pe:0,er:0,cap:10,lv:0,xp:0,la:2,sp:0,sps:0,gm:0,pro:false,adCount:0,adBonusCount:0,roundCount:0,rot:0,sd:0,plan:0,t:{g:"All",e:"Daily",w:"Redeem",r:"Gift cards",a:"All"},tg:{dm:1,sf:1,vb:1,nt:1},done:{},qz:0,
@@ -766,7 +766,7 @@ add=function(c,why){S.pro=on();var d=new Date().toDateString();if(DAY.d!==d)DAY=
  if(g<=0){toast("Play Coin limit reached");return false}
  DAY.n+=g;S.dualPlay+=g;try{localStorage.setItem("ee_day",JSON.stringify(DAY))}catch(e){}
  dualSave();render();toast("+"+g+" Play Coins");return true};
-ad=function(name,c,cb){modal('<b>Demo ad</b><div class="mu">'+name+'</div><div class="num" id="oc">5</div>',c?"Claim":"Continue",function(){if(c)add(c,name);if(cb)cb();render()},5)};
+ad=function(name,c,cb){if(typeof window.eeShowRealAd=="function"){window.eeShowRealAd(name,function(){if(c)add(c,name);if(cb)cb();render()});return}modal('<b style="font-size:18px">Sponsored ad</b><div class="mu" style="margin:10px 0">No ad is available right now.</div>',"Close")};
 window.survey=function(){toast("Demo survey: cash is added only after partner approval")};
 window.dualWatchDemo=function(){ad("Rewarded video: 5 Play Coins",5)};
 function buy(days,how,cost){if(on()){toast("Premium is already active");return}
@@ -1133,7 +1133,7 @@ function eeShare(copy){eeSend(copy?2:3)}
 ["survey","quiz","task","dualWatchDemo","dualCashTask"].forEach(function(n){window[n]=function(){toast("Not available yet")}});
 </script>
 <style id="ee-soft-look">
-.car{scroll-snap-type:x mandatory!important;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
+.car{scroll-snap-type:x proximity!important;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
 .car>div{scroll-snap-align:center!important;box-shadow:0 6px 16px #0006!important}
 .gl,.q,.tg button,.ib,.chip,#om{box-shadow:0 6px 16px #0006,0 0 8px #7c3aed14!important}
 .bt{filter:brightness(.82) saturate(.95);box-shadow:0 3px 0 #0006,0 4px 10px #0005!important;text-shadow:0 1px 2px #0008}
@@ -1142,4 +1142,18 @@ function eeShare(copy){eeSend(copy?2:3)}
 .nv *{text-shadow:none!important}
 .nv button:nth-child(3),.nv button:nth-child(3) *{box-shadow:0 0 10px #ffb02033!important}
 </style>
-<style id="ee-le
+<style id="ee-less-neon">
+.gl,.q,.tg button,.ib,.chip,#om,.pm,.car>div{box-shadow:0 4px 10px #0005!important;animation:none}
+.bt{box-shadow:0 2px 0 #0006!important}
+.nv{box-shadow:none!important}
+.nv button:nth-child(3),.nv button:nth-child(3) *{box-shadow:none!important}
+.ph *:not(canvas){text-shadow:none!important}
+.ph img,.ph svg,.ph .coin,.ph .rim{filter:none!important;box-shadow:none!important}
+#om::before,#om::after,.gl::before,.gl::after{box-shadow:none!important}
+</style>
+<style id="ee-dark-buttons">
+html body .bt,html body .bt:disabled,html body #ov #ob,html body .tabs button.on,html body .pl3 button.on{filter:brightness(.68) saturate(.9)!important;box-shadow:none!important;animation:none!important;text-shadow:none!important}
+html body .bt.g,html body #ov #ob{color:#fff!important;filter:brightness(.62)!important}
+</style>
+</body>
+</html>
