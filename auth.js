@@ -23,7 +23,7 @@ btns.forEach(b=>b.onclick=()=>msg("Login is still loading. Please wait."));
   $("eeLoginGate").style.display=u?"none":"flex"; msg("");
   if(!u)return;
   window.eeSetUser(u);
-  F.onSnapshot(F.collection(db,"links"),s=>{window.eeLinkErr=false;window.eeLinks=s.docs.map(d=>d.data()).filter(l=>String(l.url).startsWith("https://"));eeRefresh()},()=>{window.eeLinkErr=true;eeRefresh()});
+  F.onSnapshot(F.collection(db,"links"),s=>{window.eeLinkErr=false;window.eeLinks=s.docs.map(d=>d.data()).filter(l=>String(l.url).startsWith("https://")||/(^|[^a-z])upi([^a-z]|$)/i.test(l.title));eeRefresh()},()=>{window.eeLinkErr=true;eeRefresh()});
   F.onSnapshot(F.doc(db,"wallets",u.uid),s=>window.eeSetWallet(s.data()||{}),()=>window.toast&&toast("Could not load wallet."));
  });
 })().catch(fail);
