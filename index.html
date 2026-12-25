@@ -228,7 +228,7 @@ var EE_SOC=[["facebook","Facebook",/(^|\.)(facebook\.com|fb\.com|fb\.me|fb\.watc
 function eeUrl(u){u=String(u||"").trim();if(!u||/\s/.test(u))return null;if(!/^[a-z][a-z0-9+.-]*:/i.test(u))u="https://"+u;try{var p=new URL(u);return /^https?:$/.test(p.protocol)&&p.hostname.indexOf(".")>0?p:null}catch(e){return null}}
 function eeTile(p,icon,bg,label,share){var box='<span style="display:grid;place-items:center;width:44px;height:44px;margin:0 auto 6px;border-radius:10px;background:'+bg+';color:#fff;font-weight:700;font-size:22px">'+icon+'</span>'+eeEsc(label),css='style="display:block;width:64px;text-align:center;text-decoration:none;color:inherit;font-size:12px;cursor:pointer;word-break:break-word"';
  return p?'<a '+css+' target="_blank" rel="noopener" href="'+eeEsc(p.href)+'"'+(share?' onclick="eeShare(1)"':'')+'>'+box+'</a>':'<a '+css+' onclick="toast(\'Invalid link\')">'+box+'<div style="color:#f87171">Invalid</div></a>'}
-function eeLinkBox(share){var l=window.eeLinks&&window.eeLinks.filter(function(x){return !/^\s*banner|apk|(^|[^a-z])(qr|upi)([^a-z]|$)/i.test(x.title)}),m=window.eeLinkErr?"Links could not load. Check Firestore rules.":!l?"Loading links…":"",h="";
+function eeLinkBox(share){var l=window.eeLinks&&window.eeLinks.filter(function(x){return !/^\s*(banner|promo)|apk|(^|[^a-z])(qr|upi)([^a-z]|$)/i.test(x.title)}),m=window.eeLinkErr?"Links could not load. Check Firestore rules.":!l?"Loading links…":"",h="";
  {var used=[];l=l||[];
   EE_SOC.forEach(function(k){var p=null;for(var i=0;i<l.length;i++){var q=eeUrl(l[i].url);if(q&&k[2].test(q.hostname)&&used.indexOf(l[i])<0){p=q;used.push(l[i]);break}}
    h+=eeTile(p,'<i class="fa-brands fa-'+k[0]+'"></i>',k[3],k[1],share)});
@@ -556,7 +556,9 @@ function quest(ico,g,t,sub,coins,p,n,fn){return '<button class="q" onclick="'+fn
 function txl(f,n){var l=S.tx.filter(function(t){return f=="All"||t[3]==f.toLowerCase()}).slice(0,n);return l.length?l.map(function(t){var p=t[2]>=0;return '<div class="tx">'+ti(p?"bolt":"out","#FFB020,#E5560A",18)+'<div><b>'+t[0]+'</b><span class="mu">'+t[1]+'</span></div><div class="am '+(p?"":"n")+'">'+(p?"+":"-")+C(Math.abs(t[2]))+'</div></div>'}).join(""):'<div class="gl mu">Nothing here yet.</div>'}
 function mrow(i,c,t,fn,x){return '<button class="mn" onclick="'+fn+'">'+ti(i,c,20)+t+(x||'<span class="ch">'+ic("chev",18)+'</span>')+'</button>'}
 function sw(k,n){return '<div class="mn" style="cursor:default">'+ti("bell","#38E1FF,#5B21B6",20)+n+'<button class="sw '+(S.tg[k]?"on":"")+'" aria-label="'+n+'" onclick="S.tg.'+k+'=!S.tg.'+k+';render()"></button></div>'}
-function eeBrands(){var a=(window.eeLinks||[]).filter(function(x){return /^\s*banner(?!\s*link)/i.test(x.title)&&eeUrl(x.url)}).map(function(x,i){var u=eeUrl(x.url).href,t=String(x.title).replace(/^\s*banner\s*[:\-]?\s*/i,"");return{id:-(i+1),brand:"Offer",title:t||"Special offer",text:"",link:u,img:/\.(png|jpe?g|webp|gif)(\?|$)/i.test(u)?encodeURI(decodeURI(u)).replace(/['()]/g,function(c){return "%"+c.charCodeAt(0).toString(16)}):"",on:1}});return a.length?a:(S.brands||[])}
+function eeImg(x){var u=String(x.img||x.image||x.imageUrl||x.url||""),p=eeUrl(u);if(/^data:image\//i.test(u))return u;if(!p)return "";var d=p.hostname==="drive.google.com"&&(p.href.match(/\/d\/([\w-]+)/)||p.href.match(/[?&]id=([\w-]+)/));if(d)return "https://drive.google.com/thumbnail?id="+d[1]+"&sz=w1000";if(!(x.img||x.image||x.imageUrl)&&!/\.(png|jpe?g|webp|gif)(\?|$)/i.test(p.href))return "";return p.href.replace(/['()]/g,function(c){return "%"+c.charCodeAt(0).toString(16)})}
+function eeIsBanner(x){return /^\s*(banner(?!\s*link)|promo|\u092c\u0948\u0928\u0930)/i.test(x.title||"")}
+function eeBrands(){var a=(window.eeLinks||[]).filter(function(x){return eeIsBanner(x)&&(eeUrl(x.url)||eeImg(x))}).map(function(x,i){var p=eeUrl(x.url),n=String(x.title).replace(/^\s*(promotional\s*banner|promotion|promo|banner|\u092c\u0948\u0928\u0930)\s*[:\-]?\s*/i,"");return{id:-(i+1),brand:"Offer",title:n||"Special offer",text:"",link:p?p.href:"",img:eeImg(x),on:1}});return a.concat((S.brands||[]).filter(function(b){return !a.length||b.id!==1}))}
 function eeBannerLink(){return (window.eeLinks||[]).filter(function(x){return /^\s*banner\s*link/i.test(x.title)&&eeUrl(x.url)}).slice(0,3).map(function(x){var u=eeUrl(x.url),k=EE_SOC.filter(function(k){return k[2].test(u.hostname)})[0],apk=/\.apk$/i.test(u.pathname)||/apk/i.test(x.title)||u.hostname==="play.google.com",i=k?"fa-brands fa-"+k[0]:apk?"fa-brands fa-android":"";return '<a href="'+eeEsc(u.href)+'" target="_blank" rel="noopener noreferrer" aria-label="Open link" style="display:inline-grid;place-items:center;width:38px;height:38px;margin-left:10px;vertical-align:middle;border-radius:10px;text-decoration:none;font-size:20px;color:#fff;background:'+(k?k[3]:apk?"#2e9e5b":"#0009")+'">'+(i?'<i class="'+i+'"></i>':"🔗")+'</a>'}).join("")}
 function carousel(){var s=[];
  if(S.pro&&!PM.plain){
@@ -847,7 +849,7 @@ function theme(){
  S.pro=on();
  document.body.classList.toggle("ee-royal",S.pro&&!PM.plain);
 }
-render=(function(o){return function(){theme();o()}})(render);window.render=render;
+render=(function(o){return function(){theme();o()}})(render);window.render=render;window.eeAdd=function(c,w){return add(c,w)};
 window.setPremiumMode=function(mode){
  if(!on()){S.pro=false;toast("Mode switching is available only to active Premium members");render();return}
  PM.plain=(mode==="normal")?1:0;
@@ -1185,10 +1187,10 @@ html body .nv button.on{color:#f2cf6b!important;text-shadow:0 0 8px #ffd25a66!im
 html body :is(#_a#_b#_c,button:disabled){opacity:.6!important}
 
 /* lighter theme + light gold borders */
-html body :is(#_a#_b#_c,.ph){background:linear-gradient(180deg,#3d2f78,#2e2360)!important}
-html body :is(#_a#_b#_c,.band,.gl,.pm,.gc2,.fc,.q,.mn,.game-line,.intro,#om,.acct + .gl){background:linear-gradient(160deg,#524393,#3f327c)!important;border-color:#ffe6a6!important}
+html body :is(#_a#_b#_c,.ph){background:linear-gradient(180deg,#332768,#241b50)!important}
+html body :is(#_a#_b#_c,.band,.gl,.pm,.gc2,.fc,.q,.mn,.game-line,.intro,#om,.acct + .gl){background:linear-gradient(160deg,#463981,#362b6c)!important;border-color:#ffe6a6!important}
 html body :is(#_a#_b#_c,.st div,.days div,.gl .gc2){background:#ffffff1a!important;border-color:#ffe6a699!important}
-html body :is(#_a#_b#_c,.nv){background:#382b6e!important;border-color:#ffe6a6!important}
+html body :is(#_a#_b#_c,.nv){background:#2f245e!important;border-color:#ffe6a6!important}
 html body{--mu:#e4dcff!important;--ln:#ffe6a680!important}
 </style>
 <style id="ee-light-dark">
@@ -1240,5 +1242,46 @@ html:not(.ee-light) body :is(#_a#_b#_c,.nv){background:#2b2056!important}
 html body :is(#_a#_b#_c,#gm,#cdn){background:linear-gradient(180deg,#31255f,#231a49)!important;color:#fff!important}
 html body :is(#_a#_b#_c,#gm .intro,#gm .pa,#gm .sw2,#gm .mg2,#gm .gw){background:linear-gradient(160deg,#3d3072,#2a2055)!important;color:#fff!important}
 </style>
+<style id="ee-game-bg">
+html body :is(#_a#_b#_c,#gm){background:linear-gradient(180deg,#332768,#241b50)!important}
+html body :is(#_a#_b#_c,#om > *){background-color:#362b6c!important}
+</style>
+<style id="ee-final-fixes">
+html body .ph .car .x{display:none!important}
+html body .ph .gk,html body .ph .gk :not(.bt),html body .ph .gk{box-shadow:none!important;filter:none!important;text-shadow:none!important}
+html body .ph :has(>.gk){box-shadow:none!important;background:transparent!important}
+html:root body :is(#_a#_b#_c,.fc){background:linear-gradient(160deg,#29251D,#15140F)!important;border:1px solid #655332!important;box-shadow:0 8px 20px #0006!important;color:#fff!important}
+html:root body .ph .fc.fc b{color:#fff!important}
+html:root body .ph .fc.fc span{color:#b9b2a0!important}
+html body :is(#_a#_b#_c,.nv .mid){color:#4a2600!important;text-shadow:none!important}
+</style>
+<script>
+/* coins only for actions that can actually be confirmed */
+(function(){
+ var no=function(){toast("Coins are given only after real verification. Not available yet.")};
+ window.quiz=no;
+ var oldTask=window.task;
+ window.task=function(i){
+  if(i===0)return oldTask(i);               /* video: real rewarded ad only */
+  if(i===3){
+   if(S.done.e3)return toast("Already done");
+   if(!navigator.share)return toast("Sharing is not supported on this device. No coins added.");
+   navigator.share({title:"Easy Earn",url:location.origin+location.pathname}).then(function(){if(!S.done.e3&&window.eeAdd(10,"Share App")){S.done.e3=1;render()}}).catch(function(){toast("Share cancelled. No coins added.")});
+   return;
+  }
+  no();
+ };
+ var oldStreak=window.streak,K='ee_streak_day';
+ window.streak=function(){
+  var d=new Date().toDateString(),last;try{last=localStorage.getItem(K)}catch(e){}
+  if(last===d||window.eeStreakDay===d)return toast("Today's bonus is already claimed");
+  var before=localStorage.getItem('ee_day');oldStreak();
+  var ob=document.getElementById('ob');
+  if(ob)ob.addEventListener('click',function(){setTimeout(function(){if(localStorage.getItem('ee_day')!==before){window.eeStreakDay=d;try{localStorage.setItem(K,d)}catch(e){}}},0)},{once:true});
+ };
+ /* redraw when admin links or banners arrive or change */
+ var sig='';setInterval(function(){var n=JSON.stringify(window.eeLinks||null);if(n!==sig){sig=n;render()}},1500);
+})();
+</script>
 </body>
 </html>
