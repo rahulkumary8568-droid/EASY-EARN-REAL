@@ -216,6 +216,7 @@ body.ee-royal .pm b, body.ee-royal .scr .gold {color:#f0d58c}
 <meta name="easy-earn-build-note" content="Frontend demo only. Google OAuth, verified guardian consent, server-enforced Admin/Super Admin roles, encrypted bank storage and production security require a backend.">
 <style>#s-admin{display:none!important}</style><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/brands.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/fontawesome.min.css">
+<style>.car>div{width:92%!important;min-height:190px!important}</style>
 </head>
 <body>
 <script>
@@ -227,7 +228,7 @@ var EE_SOC=[["facebook","Facebook",/(^|\.)(facebook\.com|fb\.com|fb\.me|fb\.watc
 function eeUrl(u){u=String(u||"").trim();if(!u||/\s/.test(u))return null;if(!/^[a-z][a-z0-9+.-]*:/i.test(u))u="https://"+u;try{var p=new URL(u);return /^https?:$/.test(p.protocol)&&p.hostname.indexOf(".")>0?p:null}catch(e){return null}}
 function eeTile(p,icon,bg,label,share){var box='<span style="display:grid;place-items:center;width:44px;height:44px;margin:0 auto 6px;border-radius:10px;background:'+bg+';color:#fff;font-weight:700;font-size:22px">'+icon+'</span>'+eeEsc(label),css='style="display:block;width:64px;text-align:center;text-decoration:none;color:inherit;font-size:12px;cursor:pointer;word-break:break-word"';
  return p?'<a '+css+' target="_blank" rel="noopener" href="'+eeEsc(p.href)+'"'+(share?' onclick="eeShare(1)"':'')+'>'+box+'</a>':'<a '+css+' onclick="toast(\'Invalid link\')">'+box+'<div style="color:#f87171">Invalid</div></a>'}
-function eeLinkBox(share){var l=window.eeLinks&&window.eeLinks.filter(function(x){return !/apk|(^|[^a-z])(qr|upi)([^a-z]|$)/i.test(x.title)}),m=window.eeLinkErr?"Links could not load. Check Firestore rules.":!l?"Loading links…":"",h="";
+function eeLinkBox(share){var l=window.eeLinks&&window.eeLinks.filter(function(x){return !/^\s*banner|apk|(^|[^a-z])(qr|upi)([^a-z]|$)/i.test(x.title)}),m=window.eeLinkErr?"Links could not load. Check Firestore rules.":!l?"Loading links…":"",h="";
  if(!m){var used=[];
   EE_SOC.forEach(function(k){var p=null;for(var i=0;i<l.length;i++){var q=eeUrl(l[i].url);if(q&&k[2].test(q.hostname)&&used.indexOf(l[i])<0){p=q;used.push(l[i]);break}}
    h+=eeTile(p,p?'<i class="fa-brands fa-'+k[0]+'"></i>':"✕",p?k[3]:"#6b7280",k[1],share)});
@@ -523,7 +524,7 @@ function finishGame(sc){if(GM.done)return;if(typeof sc!="number")sc=GM.score;var
 function runGameAds(n,done,allWatched){if(allWatched===undefined)allWatched=true;if(n<=0){if(done)done(allWatched);return}var total=5,elapsed=0,completed=false;modal('<b style="font-size:18px">Sponsored ad</b><div class="mu" style="margin:6px 0">Game transition ad · demo placement</div><div class="num" id="oc">5</div><div class="mu" id="admsg">Ad is playing. Next round unlocks after this transition.</div>',"Continue",function(){runGameAds(n-1,done,allWatched&&completed)},total);var b=$("ob"),c=$("oc"),msg=$("admsg");if(b){b.textContent="Please wait";b.disabled=true}var timer=setInterval(function(){elapsed++;var left=Math.max(0,total-elapsed);if(c)c.textContent=left?left:"✓";if(elapsed>=3&&b&&!completed){b.disabled=false;b.textContent="Skip ad";if(msg)msg.textContent="You can skip now; skipping gives no game coins for this round."}if(elapsed>=total){completed=true;clearInterval(timer);if(b){b.disabled=false;b.textContent="Continue"}if(msg)msg.textContent="Ad transition completed. No game coins are awarded. Ads are for game access/monetization only."}},1000);if(b){b.onclick=function(){clearInterval(timer);$("ov").classList.remove("on");var watched=completed;runGameAds(n-1,done,allWatched&&watched)}}}
 
 /* ---------- app ---------- */
-var S={av:123.5,pe:1.42,er:3.2,cap:10,lv:0,xp:0,la:2,sp:3,sps:0,gm:0,pro:false,adCount:0,adBonusCount:0,roundCount:0,rot:0,sd:5,plan:0,t:{g:"All",e:"Daily",w:"Redeem",r:"Gift cards",a:"All"},tg:{dm:1,sf:1,vb:1,nt:1},done:{},qz:0,
+var S={av:0,pe:0,er:0,cap:10,lv:0,xp:0,la:2,sp:0,sps:0,gm:0,pro:false,adCount:0,adBonusCount:0,roundCount:0,rot:0,sd:0,plan:0,t:{g:"All",e:"Daily",w:"Redeem",r:"Gift cards",a:"All"},tg:{dm:1,sf:1,vb:1,nt:1},done:{},qz:0,
 tx:[["Spin Reward","Today, 10:30 AM",1,"spin"],["Survey Reward","Today, 09:20 AM",5,"survey"],["Game Win","Yesterday, 08:45 PM",2.5,"games"],["Redeem Request","Yesterday, 07:55 PM",-10,"other"],["Referral Bonus","12 Dec, 09:10 PM",5,"other"]]};
 var C=function(v){return Math.round(v*100).toLocaleString("en-IN")};
 var SV=[["Complete Survey",500,"10 min"],["Easy Survey",300,"5 min"],["Quick Survey",200,"3 min"],["Premium Survey",1000,"15 min"]];
@@ -555,18 +556,20 @@ function quest(ico,g,t,sub,coins,p,n,fn){return '<button class="q" onclick="'+fn
 function txl(f,n){var l=S.tx.filter(function(t){return f=="All"||t[3]==f.toLowerCase()}).slice(0,n);return l.length?l.map(function(t){var p=t[2]>=0;return '<div class="tx">'+ti(p?"bolt":"out","#FFB020,#E5560A",18)+'<div><b>'+t[0]+'</b><span class="mu">'+t[1]+'</span></div><div class="am '+(p?"":"n")+'">'+(p?"+":"-")+C(Math.abs(t[2]))+'</div></div>'}).join(""):'<div class="gl mu">Nothing here yet.</div>'}
 function mrow(i,c,t,fn,x){return '<button class="mn" onclick="'+fn+'">'+ti(i,c,20)+t+(x||'<span class="ch">'+ic("chev",18)+'</span>')+'</button>'}
 function sw(k,n){return '<div class="mn" style="cursor:default">'+ti("bell","#38E1FF,#5B21B6",20)+n+'<button class="sw '+(S.tg[k]?"on":"")+'" aria-label="'+n+'" onclick="S.tg.'+k+'=!S.tg.'+k+';render()"></button></div>'}
+function eeBrands(){var a=(window.eeLinks||[]).filter(function(x){return /^\s*banner(?!\s*link)/i.test(x.title)&&eeUrl(x.url)}).map(function(x,i){var u=eeUrl(x.url).href,t=String(x.title).replace(/^\s*banner\s*[:\-]?\s*/i,"");return{id:-(i+1),brand:"Offer",title:t||"Special offer",text:"",link:u,img:/\.(png|jpe?g|webp|gif)(\?|$)/i.test(u)?encodeURI(decodeURI(u)).replace(/['()]/g,function(c){return "%"+c.charCodeAt(0).toString(16)}):"",on:1}});return a.length?a:(S.brands||[])}
+function eeBannerLink(){return (window.eeLinks||[]).filter(function(x){return /^\s*banner\s*link/i.test(x.title)&&eeUrl(x.url)}).slice(0,3).map(function(x){var u=eeUrl(x.url),k=EE_SOC.filter(function(k){return k[2].test(u.hostname)})[0],apk=/\.apk$/i.test(u.pathname)||/apk/i.test(x.title)||u.hostname==="play.google.com",i=k?"fa-brands fa-"+k[0]:apk?"fa-brands fa-android":"";return '<a href="'+eeEsc(u.href)+'" target="_blank" rel="noopener noreferrer" aria-label="Open link" style="display:inline-grid;place-items:center;width:38px;height:38px;margin-left:10px;vertical-align:middle;border-radius:10px;text-decoration:none;font-size:20px;color:#fff;background:'+(k?k[3]:apk?"#2e9e5b":"#0009")+'">'+(i?'<i class="'+i+'"></i>':"🔗")+'</a>'}).join("")}
 function carousel(){var s=[];
  if(S.pro&&!PM.plain){
-  var b=(S.brands||[]).filter(function(x){return x.on&&!S.hid[x.id]})[0];
+  var b=eeBrands().filter(function(x){return x.on&&!S.hid[x.id]})[0];
   if(b){
    var bg=b.img?'background:linear-gradient(0deg,#000d,#0002 65%),url('+b.img+') center/cover':'background:linear-gradient(120deg,#17140d,#3b2b12 60%,#8a6828)';
-   s.push('<div style="'+bg+'"><span class="tag">Sponsored · '+esc(b.brand)+'</span><h3>'+esc(b.title)+'</h3><p>'+esc(b.text)+'</p><a class="bt s ln" href="'+esc(safeUrl(b.link))+'" target="_blank" rel="noopener noreferrer">Learn more</a><button class="x" aria-label="Close" onclick="hideB('+b.id+')">'+ic("x",16)+'</button></div>');
+   s.push('<div style="'+bg+'"><span class="tag">Sponsored · '+esc(b.brand)+'</span><h3>'+esc(b.title)+'</h3><p>'+esc(b.text)+'</p><a class="bt s ln" href="'+esc(safeUrl(b.link))+'" target="_blank" rel="noopener noreferrer">Learn more</a>'+eeBannerLink()+'<button class="x" aria-label="Close" onclick="hideB('+b.id+')">'+ic("x",16)+'</button></div>');
   }else{
    s.push('<div style="background:linear-gradient(120deg,#17140d,#3b2b12 60%,#8a6828);border:1px solid #c9a85c"><span class="tag">Daily Rewards</span><h3>Play, learn and earn</h3><p>Explore games, surveys and daily activities.</p><button class="bt g s" onclick="go(\'earn\')">Explore now</button><div style="position:absolute;right:12px;bottom:10px;width:70px;color:#e5c879">'+ic("crown",70)+'</div></div>');
   }
   s.push('<div style="background:linear-gradient(120deg,#17140d,#4b3714 60%,#9a742b);border:1px solid #c9a85c"><span class="tag">Membership Upgrade</span><h3>Upgrade your plan</h3><p>Move to the next plan: 3 Months · ₹129.</p><button class="bt g s" onclick="go(\'profile\')">View upgrade</button><div style="position:absolute;right:12px;bottom:10px;width:70px;color:#e5c879">'+ic("crown",70)+'</div></div>');
  }else{
-  (S.brands||[]).forEach(function(b){if(!b.on||S.hid[b.id])return;var bg=b.img?'background:linear-gradient(0deg,#000d,#0002 65%),url('+b.img+') center/cover':'background:radial-gradient(60% 90% at 90% 10%,#FFD16666,transparent 60%),linear-gradient(120deg,#FF7A18,#FF3CAC 65%,#8B5CF6)';s.push('<div style="'+bg+'"><span class="tag">Sponsored · '+esc(b.brand)+'</span><h3>'+esc(b.title)+'</h3><p>'+esc(b.text)+'</p><a class="bt s ln" href="'+esc(safeUrl(b.link))+'" target="_blank" rel="noopener noreferrer">Learn more</a><button class="x" aria-label="Close" onclick="hideB('+b.id+')">'+ic("x",16)+'</button></div>')});
+  eeBrands().forEach(function(b){if(!b.on||S.hid[b.id])return;var bg=b.img?'background:linear-gradient(0deg,#000d,#0002 65%),url('+b.img+') center/cover':'background:radial-gradient(60% 90% at 90% 10%,#FFD16666,transparent 60%),linear-gradient(120deg,#FF7A18,#FF3CAC 65%,#8B5CF6)';s.push('<div style="'+bg+'"><span class="tag">Sponsored · '+esc(b.brand)+'</span><h3>'+esc(b.title)+'</h3><p>'+esc(b.text)+'</p><a class="bt s ln" href="'+esc(safeUrl(b.link))+'" target="_blank" rel="noopener noreferrer">Learn more</a>'+eeBannerLink()+'<button class="x" aria-label="Close" onclick="hideB('+b.id+')">'+ic("x",16)+'</button></div>')});
   s.push('<div style="background:linear-gradient(120deg,#3A1F9A,#7C3AED 60%,#D946EF)"><span class="tag">Premium</span><h3>₹49 per month</h3><p>400 daily Play Coins and a crown badge.</p><button class="bt g s" onclick="go(\'profile\')">View pass</button><div style="position:absolute;right:12px;bottom:10px;width:70px;color:#FFE08A">'+ic("crown",70)+'</div></div>');
  }
  s.push('<div style="background:linear-gradient(120deg,#0E7490,#2563EB 60%,#7C3AED)"><span class="tag">Refer</span><h3>Invite friends, earn bonus</h3><p>Bonus when a friend is active for 5 days. Single level only.</p><button class="bt k s" onclick="go(\'refer\')">Invite now</button><div style="position:absolute;right:12px;bottom:10px;width:70px">'+GF+'</div></div>');
@@ -607,7 +610,7 @@ function build(){var s=$("sc");Object.keys(P).forEach(function(k){var e=document
  $("s-spin").innerHTML=top("Spin wheel")+'<div class="wr"><div class="crown">'+ic("crown",40)+'</div><div class="wd" id="wh"></div><div class="rim"></div><button class="ctr" aria-label="Spin" onclick="spin()">★</button></div><div style="text-align:center"><div style="font-size:22px;font-weight:800;text-shadow:0 0 16px #C9A5FF">Spin to win big rewards!</div><button class="bt" id="spb" style="width:78%;margin:14px 0 10px;font-size:18px;padding:14px" onclick="spin()"></button><div class="gl" style="display:inline-block;padding:7px 24px;margin:0 0 8px"><span class="mu">Your chances</span> <b id="spl" style="font-size:18px"></b></div><div class="mu">Odds: 3 coins 70% · 8 coins 20% · 15 coins 8% · 50 coins 2%<br>Watch an ad = extra spin (max 5)</div></div>';
  var w=$("wh");seg.forEach(function(v,i){var a="rotate("+(i*45+22.5)+"deg) translateY(";var b=document.createElement("b");b.textContent=v;b.style.transform=a+"-100px)";var c=document.createElement("i");c.className="coin";c.textContent="★";c.style.transform=a+"-68px)";w.appendChild(b);w.appendChild(c)});
  $("nv").innerHTML=[["home","home","Home"],["games","game","Games"],["spin","spin","Spin"],["earn","bolt","Earn"],["wallet","wallet","Wallet"]].map(function(x){return '<button class="'+(x[0]=="spin"?"mid":"")+(x[0]=="home"?" on":"")+'" data-t="'+x[0]+'" onclick="go(\''+x[0]+'\')" aria-label="'+x[2]+'">'+ic(x[1],x[0]=="spin"?28:22)+(x[0]=="spin"?"":x[2])+'</button>'}).join("")}
-function render(){Object.keys(P).forEach(function(k){if(k!="spin")$("s-"+k).innerHTML=P[k]()});$("spl").textContent=S.sp+" / 5";$("spb").textContent=S.sp>0?"Spin now":"Watch ad, get 1 spin"}
+function render(){Object.keys(P).forEach(function(k){if(k!="spin")$("s-"+k).innerHTML=P[k]()});(function(){var d=new Date().toDateString(),k;try{k=JSON.parse(localStorage.getItem("ee_spin")||"null");if(!window.eeSpinOk){window.eeSpinOk=1;if(k&&k.d===d){S.sp=k.p;S.sps=k.u}}localStorage.setItem("ee_spin",JSON.stringify({d:d,p:S.sp,u:S.sps}))}catch(e){}var c=$("s-spin").querySelector(".chip");if(c)c.outerHTML=chip()})();$("spl").textContent=S.sp+" / 5";$("spb").textContent=S.sp>0?"Spin now":"Watch ad, get 1 spin"}
 function modal(h,btn,cb,secs){var o=$("ov");$("om").innerHTML=h+'<button class="bt k w mt" id="ob"></button>';o.classList.add("on");var b=$("ob"),n=secs||0;b.textContent=n?"Wait":btn;b.disabled=!!n;var c=$("oc"),t=n&&setInterval(function(){n--;if(c)c.textContent=n>0?n:"✓";if(n<=0){clearInterval(t);b.disabled=false;b.textContent=btn}},1000);b.onclick=function(){o.classList.remove("on");if(cb)cb()}}
 function add(coins,why,nocap,type){var r=coins*0.01;if(!nocap&&S.er+r>S.cap){toast("Daily limit reached. Come back tomorrow");return false}if(!nocap)S.er+=r;S.xp+=Math.min(coins,40);
  if(S.xp>=100){S.xp-=100;S.lv++;render();modal('<div class="trophy">★</div><div class="glow">LEVEL UP!</div><div class="num">'+S.lv+'</div><div class="mu">A higher level means a higher cap and more spins</div>',"Collect")}else render();return true}
@@ -626,13 +629,13 @@ function spin(){
  if(S.sp<=0){if(S.sps>=5){toast("No spins left today");return}ad("Spin ad",0,function(){S.sp=1;S.sps++;toast("You got 1 spin")});return}
  S.sp--;render();var i=roll(),c=i*45+22.5;S.rot=Math.ceil(S.rot/360)*360+1800+((360-c)%360);$("wh").style.transform="rotate("+S.rot+"deg)";$("spb").disabled=true;
  setTimeout(function(){$("spb").disabled=false;modal('<div class="trophy">★</div><div class="glow">Congratulations!</div><div>You got <b style="color:var(--g);font-size:22px">'+seg[i]+'</b> coins</div>',"Collect",function(){add(seg[i],"Spin reward",0,"spin")})},3500)}
-window.S=S;window.render=render;window.go=go;window.tab=function(k,v){S.t[k]=v;render()};window.toast=toast;window.openGame=openGame;window.setDf=setDf;window.pauseGame=pauseGame;window.stopGame=stopGame;window.survey=survey;window.task=task;window.claim=claim;window.streak=streak;window.redeem=redeem;window.goPro=goPro;window.spin=spin;window.quiz=quiz;window.lead=lead;window.cs=cs;window.tl2=tl2;
+window.S=S;window.render=render;window.modal=modal;window.go=go;window.tab=function(k,v){S.t[k]=v;render()};window.toast=toast;window.openGame=openGame;window.setDf=setDf;window.pauseGame=pauseGame;window.stopGame=stopGame;window.survey=survey;window.task=task;window.claim=claim;window.streak=streak;window.redeem=redeem;window.goPro=goPro;window.spin=spin;window.quiz=quiz;window.lead=lead;window.cs=cs;window.tl2=tl2;
 
 /* ===== EASY EARN v14 additive dual-wallet layer =====
    Original v10 screens, games, navigation and interactions are retained.
    This layer adds a separate, clearly-labelled dual-wallet preview.
 */
-S.dualPlay = Number(localStorage.getItem("ee_v14_play") || 120);
+S.dualPlay = Number(localStorage.getItem("ee_v14_play") || 0);
 S.dualCash = Number(localStorage.getItem("ee_v14_cash") || 0);
 S.dualCap = 1000;
 S.dualWithdrawals = JSON.parse(localStorage.getItem("ee_v14_withdrawals") || "[]");
@@ -828,9 +831,9 @@ var oldWallet=P.wallet;
 P.wallet=function(){var h=oldWallet();if(S.t.w=="History")return h;
  var i=h.lastIndexOf('<div class="gl" style="margin-top:14px">');
  return h.slice(0,i)+'<div class="gl" style="margin-top:14px"><b>Redeem Play Coins</b><div class="mu">4,900 coins = 1 month Premium. Coins cannot be turned into cash.</div><div class="bar" style="margin:8px 0"><i style="width:'+Math.min(100,S.dualPlay/49)+'%"></i></div><button class="bt g w" onclick="coinPro()">Redeem 4,900 coins</button></div><div class="gl" style="margin-top:14px"><b>Withdraw Cash</b><div class="mu">Minimum withdrawal: Normal ₹99, Premium ₹49</div><div class="mu">Cash Balance from surveys and referrals: ₹'+S.dualCash.toFixed(2)+'</div><div class="mu">Daily maximum ₹149 · Remaining today ₹'+eeWdRemaining().toFixed(2)+'</div><div class="row" style="gap:8px;margin-top:10px">'+["UPI","Bank"].map(function(m){return '<button class="bt s'+(WM==m?" g":" o")+'" onclick="wm(\''+m+'\')">'+m+'</button>'}).join("")+'</div>'+
- (WM=="UPI"?fld("wu","UPI ID (e.g. name@bank)"):fld("wn","Account holder name")+fld("wa","Account number")+fld("wa2","Re-enter account number")+fld("wi","IFSC code"))+fld("wr","Amount ₹")+'<button class="bt g w mt" onclick="sendW()">Send request</button><div class="mu" style="margin-top:8px">Withdrawals are not available yet.</div></div>'};
+ (WM=="UPI"?fld("wu","UPI ID (e.g. name@bank)")+fld("wun","UPI username (name shown on UPI)"):fld("wn","Account holder name")+fld("wa","Account number")+fld("wa2","Re-enter account number")+fld("wi","IFSC code"))+fld("wr","Amount ₹")+'<button class="bt g w mt" onclick="sendW()">Send request</button><div class="mu" style="margin-top:8px">Withdrawals are not available yet.</div></div>'};
 window.sendW=function(){function v(id){return ($(id)?$(id).value:"").trim()}var to;
- if(WM=="UPI"){var u=v("wu");if(!/^[\w.-]{2,}@[a-zA-Z]{2,}$/.test(u)){toast("Enter a valid UPI ID");return}to="UPI ••"+u.slice(u.indexOf("@"))}
+ if(WM=="UPI"){var u=v("wu");if(!/^[\w.-]{2,}@[a-zA-Z]{2,}$/.test(u)){toast("Enter a valid UPI ID");return}var un=v("wun");if(un.length<2){toast("Enter your UPI username");return}to="UPI "+un+" ("+u+")"}
  else{var a=v("wa");if(!v("wn")){toast("Enter the name");return}if(!/^\d{9,18}$/.test(a)||a!==v("wa2")){toast("Check the account number");return}if(!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(v("wi").toUpperCase())){toast("Enter a valid IFSC code");return}to="Bank ••"+a.slice(-4)}
  var n=Number(v("wr")),remaining=eeWdRemaining();
  if(!(n>=eeMinW()&&n<=S.dualCash)){toast("Minimum withdrawal ₹"+eeMinW()+"; amount must be within your Cash Balance.");return}
@@ -1004,6 +1007,7 @@ body:not(.ee-royal) .tabs button:not(.on) {background:#ffffff0d !important;color
 #eeLoginGate input{width:100%;padding:13px;margin:7px 0;border-radius:10px;border:1px solid #604b91;background:#0d0920;color:white;box-sizing:border-box}
 #eeLoginGate button{width:100%;padding:13px;margin-top:9px;border:0;border-radius:11px;font-weight:700;cursor:pointer}
 </style>
+<script>try{if(localStorage.getItem("ee_in")==="1")document.head.insertAdjacentHTML("beforeend",'<style id="eeHide">#eeLoginGate{display:none!important}</style>')}catch(e){}</script>
 <div id="eeLoginGate"><div class="lgcard"><div style="font-size:12px;letter-spacing:3px;color:#c4a8ff">WELCOME TO</div><h1>Easy Earn</h1>
 <button id="eeGoogle" style="background:#fff;color:#24134d">Continue with Google</button>
 <input id="eeEmail" type="email" placeholder="Email address" autocomplete="email"><div style="position:relative"><input id="eePass" type="password" placeholder="Password" autocomplete="current-password"><span role="button" tabindex="0" aria-label="Show password" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);cursor:pointer;font-size:18px" onclick="var p=document.getElementById('eePass'),s=p.type=='password';p.type=s?'text':'password';this.textContent=s?'🙈':'👁️'">👁️</span></div>
@@ -1084,7 +1088,7 @@ S.tx=[];
 function eeRefresh(){render();if(window.dualRender)dualRender()}
 function eeSaveLv(){if(EE.uid)try{localStorage.setItem("ee_lv_"+EE.uid,JSON.stringify([S.lv,S.xp]))}catch(e){}}
 setInterval(eeSaveLv,1000);addEventListener("pagehide",eeSaveLv);
-window.eeSetUser=function(u){try{var p=JSON.parse(localStorage.getItem("ee_lv_"+u.uid))||[0,0];S.lv=+p[0]||0;S.xp=+p[1]||0}catch(e){}EE.uid=u.uid;EE.email=u.email||"";EE.name=u.displayName||EE.email.split("@")[0];EE.photo=u.photoURL||"";eeRefresh()};
+window.eeSetUser=function(u){try{localStorage.setItem("ee_in","1")}catch(e){}window.eeSeen=1;try{var p=JSON.parse(localStorage.getItem("ee_lv_"+u.uid))||[0,0];S.lv=+p[0]||0;S.xp=+p[1]||0}catch(e){}EE.uid=u.uid;EE.email=u.email||"";EE.name=u.displayName||EE.email.split("@")[0];EE.photo=u.photoURL||"";eeRefresh()};
 window.eeSetWallet=function(w){EE.w=w;eeRefresh()};
 ["claim","redeem","buy","dualBuy","dualWithdraw","sendW","dualSendW","goPro","upgradePro","coinPro","cashPro","cancelPro","rd"].forEach(function(n){if(typeof window[n]=="function")window[n]=function(){toast("Not available yet: secure backend required.")}});
 
@@ -1097,13 +1101,18 @@ window.goPro=function(){var i=Number(S.plan)||0,price=[49,129,449][i],name=["1 m
  var id=eeUpiId(),qr=eeQrUrl();
  modal('<b style="font-size:18px">Premium · '+name+' · ₹'+price+'</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px">'+tile("coin","🪙","Play Coins",i?"1 month only":"4,900 coins",true)+tile("cash","₹","Cash Balance",i?"1 month only":"Balance ₹"+S.dualCash.toFixed(2),true)+tile("upi","📲","UPI app","Pay ₹"+price,id)+tile("qr","▦","QR code","Scan and pay",qr)+'</div>',"Close");
  var after="After paying, send the payment screenshot to support. Premium starts after it is verified.";
- $("eep_coin").onclick=function(){if(i)toast("Coins buy only the 1 month plan");else coinPro()};
- $("eep_cash").onclick=function(){if(i)toast("Cash Balance buys only the 1 month plan");else cashPro()};
- $("eep_upi").onclick=function(){if(!id){toast("Invalid UPI");return}
+ document.getElementById("eep_coin").onclick=function(){if(i)toast("Coins buy only the 1 month plan");else coinPro()};
+ document.getElementById("eep_cash").onclick=function(){if(i)toast("Cash Balance buys only the 1 month plan");else cashPro()};
+ document.getElementById("eep_upi").onclick=function(){if(!id){toast("Invalid UPI");return}
   var apps=[["phonepe://pay","PhonePe","#5f259f"],["tez://upi/pay","Google Pay","#1a73e8"],["paytmmp://pay","Paytm","#00a6e0"],["navi://pay","Navi","#2f7d4f"],["bhim://upi/pay","BHIM","#e8710a"],["upi://pay","Other UPI","#7c3aed"]],q="?pa="+encodeURIComponent(id)+"&pn=Easy%20Earn&am="+price+"&cu=INR&tn="+encodeURIComponent("Premium "+name);
   modal('<b>Choose UPI app · ₹'+price+'</b><div class="mu" style="margin:6px 0;word-break:break-all">Pay to: '+eeEsc(id)+'</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">'+apps.map(function(x){return '<a href="'+x[0]+eeEsc(q)+'" style="text-decoration:none;color:inherit;font-size:12px;text-align:center"><span style="display:grid;place-items:center;width:48px;height:48px;margin:0 auto 6px;border-radius:10px;background:'+x[2]+';color:#fff;font-weight:700;font-size:20px">'+x[1].charAt(0)+'</span>'+x[1]+'</a>'}).join("")+'</div><div class="mu" style="margin-top:10px">'+after+'</div>',"Close")};
- $("eep_qr").onclick=function(){if(!qr){toast("Invalid QR");return}modal('<b>Scan and pay ₹'+price+'</b><img src="'+eeEsc(qr)+'" alt="Payment QR" onerror="this.replaceWith(\'Invalid QR\')" style="display:block;width:220px;max-width:100%;margin:12px auto;border-radius:10px;background:#fff"><div class="mu">'+after+'</div>',"Close")};
+ document.getElementById("eep_qr").onclick=function(){if(!qr){toast("Invalid QR");return}modal('<b>Scan and pay ₹'+price+'</b><img src="'+eeEsc(qr)+'" alt="Payment QR" onerror="this.replaceWith(\'Invalid QR\')" style="display:block;width:220px;max-width:100%;margin:12px auto;border-radius:10px;background:#fff"><div class="mu">'+after+'</div>',"Close")};
 };
+
+function eeForget(){try{localStorage.removeItem("ee_in")}catch(e){}var h=document.getElementById("eeHide");if(h)h.remove()}
+addEventListener("click",function(e){if(e.target.closest&&e.target.closest('[onclick*="eeLogout"]'))eeForget()},true);
+setTimeout(function(){if(!window.eeSeen&&navigator.onLine)eeForget()},10000);
+setInterval(function(){var c=document.querySelector("#s-home .car")||document.querySelector(".car");if(!c||!c.offsetWidth||c.matches(":active")||!c.firstChild)return;var n=c.scrollLeft+c.firstChild.offsetWidth+12;c.scrollTo({left:n>c.scrollWidth-c.clientWidth+20?0:n,behavior:"smooth"})},4000);
 </script>
 <script type="module" src="./auth.js"></script>
 <script>
