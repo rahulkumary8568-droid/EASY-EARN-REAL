@@ -9,6 +9,8 @@ btns.forEach(b=>b.onclick=()=>msg("Login is still loading. Please wait."));
  if(firebaseConfig.apiKey.startsWith("YOUR_")){btns.forEach(b=>b.onclick=()=>msg("Firebase is not configured. Edit firebase-config.js."));msg("Firebase is not configured. Edit firebase-config.js.");return}
  const [A,au,F]=await Promise.all(["app","auth","firestore"].map(n=>import(V+"firebase-"+n+".js")));
  const app=A.initializeApp(firebaseConfig), auth=au.getAuth(app), db=F.getFirestore(app);
+ let links=[];const base=window.P.support;
+ window.P.support=()=>base()+links.map(l=>`<a class="bt w" style="display:block;text-align:center;margin-top:10px;text-decoration:none" target="_blank" rel="noopener" href="${eeEsc(l.url)}">${eeEsc(l.title)}</a>`).join("");
  const creds=()=>[$("eeEmail").value.trim(),$("eePass").value];
  const run=async f=>{msg("Please wait…");try{await f()}catch(e){fail(e)}};
  $("eeGoogle").onclick=()=>run(async()=>{const p=new au.GoogleAuthProvider();
@@ -23,6 +25,7 @@ btns.forEach(b=>b.onclick=()=>msg("Login is still loading. Please wait."));
   $("eeLoginGate").style.display=u?"none":"flex"; msg("");
   if(!u)return;
   window.eeSetUser(u);
+  F.onSnapshot(F.collection(db,"links"),s=>{links=s.docs.map(d=>d.data()).filter(l=>String(l.url).startsWith("https://"));eeRefresh()},()=>{});
   F.onSnapshot(F.doc(db,"wallets",u.uid),s=>window.eeSetWallet(s.data()||{}),()=>window.toast&&toast("Could not load wallet."));
  });
 })().catch(fail);
