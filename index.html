@@ -375,7 +375,7 @@ function stack(st,end,ui,df){var C=cv(st),x=C.x,W=C.w,H=C.h,bh=28,bw0=W*.5,bl=[{
  return loop(function(d){t+=d;
   if(!dead){var sp=Math.min(460,(150+bl.length*7)*df)*(1+.15*Math.min(pf,3)/3);cur.x+=cur.dir*sp*d;if(cur.x+cur.w>W+10){cur.dir=-1}if(cur.x<-10){cur.dir=1}}
   var camT=Math.max(0,(bl.length-5)*bh);cam+=(camT-cam)*Math.min(1,d*4);var r=stepFx([],fx,d);fx=r[1];fall.forEach(function(f){f.vy+=900*d;f.y-=0;f.dy=(f.dy||0)+f.vy*d;f.r+=f.vr*d});fall=fall.filter(function(f){return f.dy<H});rings.forEach(function(q){q.r+=160*d;q.a-=d*2});rings=rings.filter(function(q){return q.a>0});
-  var g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#12063F");g.addColorStop(1,"hsl("+((h0+bl.length*4)%360)+",60%,25%)");x.fillStyle=g;x.fillRect(0,0,W,H);stars.forEach(function(a){x.fillStyle="rgba(255,255,255,.6)";x.fillRect(a.x,(a.y+cam*.2)%H,a.r,a.r)});
+  var g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#12063F");g.addColorStop(1,"#31255f");x.fillStyle=g;x.fillRect(0,0,W,H);stars.forEach(function(a){x.fillStyle="rgba(255,255,255,.6)";x.fillRect(a.x,(a.y+cam*.2)%H,a.r,a.r)});
   function sy(n){return H-90-n*bh+cam}
   function blk(bx,w,n,yo){var y=sy(n)+(yo||0),c1=col(n,62),c2=col(n,40);var gg=x.createLinearGradient(0,y,0,y+bh);gg.addColorStop(0,c1);gg.addColorStop(1,c2);x.fillStyle="rgba(0,0,0,.35)";x.fillRect(bx+6,y+bh,w,6);x.fillStyle=gg;x.shadowColor=c1;x.shadowBlur=10;rr(x,bx,y,w,bh-2,5);x.fill();x.shadowBlur=0;x.fillStyle="rgba(255,255,255,.35)";x.fillRect(bx+3,y+2,w-6,5)}
   x.fillStyle="rgba(255,255,255,.06)";x.fillRect(0,sy(0)+bh,W,H);for(i=0;i<bl.length;i++)blk(bl[i].x,bl[i].w,i);
@@ -452,7 +452,7 @@ function fruit(st,end,sc,df){
    f.forEach(function(o){o.vy+=850*d;o.x+=o.vx*d;o.y+=o.vy*d;o.r+=o.vr*d});f=f.filter(function(o){return o.y<H+o.size+30&&!o.cut})}
   hv.forEach(function(o){o.vy+=850*d;o.x+=o.vx*d;o.y+=o.vy*d;o.r+=o.vr*d});hv=hv.filter(function(o){return o.y<H+100});
   pa.forEach(function(a){a.vy+=600*d;a.x+=a.vx*d;a.y+=a.vy*d;a.l-=d});pa=pa.filter(function(a){return a.l>0});fx.forEach(function(a){a.t-=d;a.y-=50*d});fx=fx.filter(function(a){return a.t>0});tr.forEach(function(a){a.a-=d*2.8});tr=tr.filter(function(a){return a.a>0});
-  var g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#29243A");g.addColorStop(.55,"#1C1A2A");g.addColorStop(1,"#111018");x.fillStyle=g;x.fillRect(0,0,W,H);bk.forEach(function(b){x.fillStyle=b.c;x.beginPath();x.arc(b.x,b.y,b.r,0,6.3);x.fill()});
+  var g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#31255f");g.addColorStop(.55,"#2a2055");g.addColorStop(1,"#1c1440");x.fillStyle=g;x.fillRect(0,0,W,H);bk.forEach(function(b){x.fillStyle=b.c;x.beginPath();x.arc(b.x,b.y,b.r,0,6.3);x.fill()});
   x.textAlign="center";x.textBaseline="middle";
   f.forEach(function(o){x.save();x.translate(o.x,o.y);x.rotate(o.r);
    if(o.b){var br=o.size,bg=x.createRadialGradient(-br*.3,-br*.35,2,0,0,br);bg.addColorStop(0,"#94A3B8");bg.addColorStop(.45,"#475569");bg.addColorStop(1,"#111827");x.fillStyle=bg;x.shadowColor="#FF3434";x.shadowBlur=19;x.beginPath();x.arc(0,0,br,0,6.3);x.fill();x.shadowBlur=0;x.strokeStyle="#CBD5E1";x.lineWidth=3;x.beginPath();x.moveTo(br*.35,-br*.78);x.quadraticCurveTo(br*.75,-br*1.2,br*1.08,-br*.98);x.stroke();x.fillStyle=Math.sin(t*28)>0?"#FFE14D":"#FF7A18";x.beginPath();x.arc(br*1.08,-br*.98,5,0,6.3);x.fill();x.fillStyle="#fff";x.font="900 19px sans-serif";x.fillText("!",0,2)}
@@ -1224,5 +1224,21 @@ html.ee-light body .ph .gc,html.ee-light body .ph .q [style*="--g"],html.ee-ligh
  new MutationObserver(add).observe(document.getElementById('sc'),{childList:true,subtree:true});add();
 })();
 </script>
+<style id="ee-game-cards">
+html body :is(#_a#_b#_c,.gk){background:transparent!important;border:0!important;box-shadow:none!important;display:flex;flex-direction:column}
+html body .gk .bt{margin-top:auto}
+html body .gk>b{margin-bottom:8px}
+html.ee-light body .ph .gk .bdg{color:#fff!important}
+html.ee-light body .ph .scr :is(a,span.mu,[onclick*="go('games')"]):not(.bt){color:#5b35c4!important}
+</style>
+<style id="ee-theme-deeper-games">
+/* a little darker theme */
+html:not(.ee-light) body :is(#_a#_b#_c,.ph){background:linear-gradient(180deg,#31255f,#231a49)!important}
+html:not(.ee-light) body :is(#_a#_b#_c,.band,.gl,.pm,.gc2,.fc,.q,.mn,.game-line,.acct + .gl){background:linear-gradient(160deg,#43357b,#322664)!important}
+html:not(.ee-light) body :is(#_a#_b#_c,.nv){background:#2b2056!important}
+/* game screens use the theme background */
+html body :is(#_a#_b#_c,#gm,#cdn){background:linear-gradient(180deg,#31255f,#231a49)!important;color:#fff!important}
+html body :is(#_a#_b#_c,#gm .intro,#gm .pa,#gm .sw2,#gm .mg2,#gm .gw){background:linear-gradient(160deg,#3d3072,#2a2055)!important;color:#fff!important}
+</style>
 </body>
 </html>
