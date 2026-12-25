@@ -1112,7 +1112,7 @@ window.goPro=function(){var i=Number(S.plan)||0,price=[49,129,449][i],name=["1 m
 function eeForget(){try{localStorage.removeItem("ee_in")}catch(e){}var h=document.getElementById("eeHide");if(h)h.remove()}
 addEventListener("click",function(e){if(e.target.closest&&e.target.closest('[onclick*="eeLogout"]'))eeForget()},true);
 setTimeout(function(){if(!window.eeSeen&&navigator.onLine)eeForget()},10000);
-setInterval(function(){var c=document.querySelector("#s-home .car")||document.querySelector(".car");if(!c||!c.offsetWidth||c.matches(":active")||!c.firstChild)return;var n=c.scrollLeft+c.firstChild.offsetWidth+12;c.scrollTo({left:n>c.scrollWidth-c.clientWidth+20?0:n,behavior:"smooth"})},4000);
+
 </script>
 <script type="module" src="./auth.js"></script>
 <script>
@@ -1132,5 +1132,15 @@ function eeSend(i){var d=eeShareData(),all=d.text+" "+d.url;if(i==0)window.open(
 function eeShare(copy){eeSend(copy?2:3)}
 ["survey","quiz","task","dualWatchDemo","dualCashTask"].forEach(function(n){window[n]=function(){toast("Not available yet")}});
 </script>
+<style id="ee-soft-look">
+.car{scroll-snap-type:x proximity!important;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
+.car>div{scroll-snap-align:center!important;box-shadow:0 6px 16px #0006!important}
+.gl,.q,.tg button,.ib,.chip,#om{box-shadow:0 6px 16px #0006,0 0 8px #7c3aed14!important}
+.bt{filter:brightness(.82) saturate(.95);box-shadow:0 3px 0 #0006,0 4px 10px #0005!important;text-shadow:0 1px 2px #0008}
+.bt.g{color:#1c0f00!important;text-shadow:none}
+.nv{box-shadow:0 -4px 14px #0006!important}
+.nv *{text-shadow:none!important}
+.nv button:nth-child(3),.nv button:nth-child(3) *{box-shadow:0 0 10px #ffb02033!important}
+</style>
 </body>
 </html>
