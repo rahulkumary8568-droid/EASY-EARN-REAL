@@ -1,0 +1,77 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Easy Earn Admin</title>
+<style>
+:root{--bg:#090624;--c:#130e3a;--t:#fff;--m:#b9b0e0;--l:#35287a}
+.light{--bg:#f2f0fb;--c:#fff;--t:#1a1240;--m:#5d548a;--l:#d5cff0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:14px system-ui,sans-serif}
+button,input,select{font:inherit;border-radius:10px;border:1px solid var(--l);padding:10px 12px;background:var(--c);color:var(--t)}
+button{cursor:pointer;font-weight:700}.p{background:#6a1fe0;color:#fff}
+#gate{max-width:380px;margin:12vh auto;padding:20px;display:grid;gap:10px}
+#app{display:none}aside{position:fixed;inset:0 auto 0 0;width:210px;background:var(--c);border-right:1px solid var(--l);padding:14px;overflow:auto;z-index:5}
+aside h2{margin:4px 0 14px;text-align:center}aside h2 b{color:#fc0}
+aside button{display:block;width:100%;text-align:left;border:0;margin:3px 0}aside button.on{background:#fc0;color:#210}
+main{margin-left:210px;padding:14px;max-width:1000px}header{display:flex;gap:10px;align-items:center;margin-bottom:12px}header h1{flex:1;margin:0;font-size:20px}#menu{display:none}
+@media(max-width:700px){aside{display:none}aside.open{display:block}main{margin:0}#menu{display:block}}
+.card{background:var(--c);border:1px solid var(--l);border-radius:16px;padding:14px;margin-bottom:12px}
+.hero{background:linear-gradient(120deg,#5a14c8,#1d0d66);color:#fff;display:flex;gap:14px;align-items:center;flex-wrap:wrap}.av{font-size:54px;background:#2456e8;border:4px solid #fc0;border-radius:50%;width:96px;height:96px;display:grid;place-items:center}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px}.g>div,.g>button{border-radius:14px;padding:14px;text-align:center;border:1px solid var(--l);background:var(--c)}.g b{display:block;font-size:22px;color:#fc0}
+.g.r>div{color:#fff}.g.r>div:nth-child(1){background:#0b4fc4}.g.r>div:nth-child(2){background:#08772c}.g.r>div:nth-child(3){background:#9a6200}.g.r>div:nth-child(4){background:#6a10c0}
+.x{overflow-x:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}td,th{padding:8px;border-bottom:1px solid var(--l);text-align:left}form{display:flex;flex-wrap:wrap;gap:8px}#msg{color:#ffb020;min-height:18px}
+</style></head><body>
+<div id="gate"><h2>👑 Easy Earn Admin</h2><input id="em" type="email" placeholder="Admin email"><input id="pw" type="password" placeholder="Password"><button class="p" id="in">Log in</button><button id="gg">Continue with Google</button><button id="fp">Forgot Password</button><div id="gm"></div></div>
+<div id="app"><aside id="side"><h2>Easy <b>Earn</b></h2></aside><main><header><button id="menu">☰</button><h1 id="title"></h1><button id="bell">🔔 <span id="nc">0</span></button><button id="sun">☀️</button></header><div id="msg" role="status"></div><div id="view"></div></main></div>
+<script type="module">
+const cfg={apiKey:"AIzaSyAO3lKt-7i_9i4kmN0lxIuACgYkmuicGiY",authDomain:"easy-earn-real-80d0f.firebaseapp.com",projectId:"easy-earn-real-80d0f",appId:"1:104227346048:web:4bcb310472782c73083865"};
+const $=i=>document.getElementById(i),say=t=>{$("msg").textContent=t;$("gm").textContent=t};
+const V="https://www.gstatic.com/firebasejs/10.12.5/firebase-";
+const [A,U,F]=await Promise.all(["app","auth","firestore"].map(n=>import(V+n+".js"))).catch(e=>{say("Firebase did not load. Check internet.");throw e});
+const app=A.initializeApp(cfg),auth=U.getAuth(app),db=F.getFirestore(app);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),rs=n=>"₹"+(+n||0).toLocaleString("en-IN"),when=t=>t?.toDate?t.toDate().toLocaleString("en-IN"):"";
+const all=async c=>(await F.getDocs(F.collection(db,c))).docs.map(d=>({id:d.id,...d.data()}));
+const run=async f=>{say("");try{await f()}catch(e){say(e.code==="permission-denied"?"Permission denied. Check Firestore rules.":e.message)}};
+let me,tab="Dashboard",D={};
+const log=(b,action)=>b.set(F.doc(F.collection(db,"audit")),{by:auth.currentUser.email,action,at:F.serverTimestamp()});
+const table=(h,r)=>`<div class="x"><table><tr>${h.map(x=>`<th>${x}</th>`).join("")}</tr>${r.length?r.map(a=>`<tr>${a.map(x=>`<td>${x}</td>`).join("")}</tr>`).join(""):`<tr><td colspan="${h.length}">No records yet</td></tr>`}</table></div>`;
+const card=(t,b)=>`<div class="card"><h3>${t}</h3>${b}</div>`;
+const field=(n,p,t="text")=>`<input name="${n}" placeholder="${p}" type="${t}" required>`;
+const stats=()=>{const w=D.w,s=k=>w.reduce((a,x)=>a+(+x[k]||0),0);return `<div class="g"><div>Total Coins<b>${s("playCoins").toLocaleString("en-IN")}</b></div><div>Cash Balance<b>${rs(s("cashBalance"))}</b></div><div>Premium Users<b>${w.filter(x=>x.premium===true).length}</b></div><div>Wallets<b>${w.length}</b></div></div>`};
+const revenue=()=>{const t=D.l.filter(x=>x.type==="Ad Revenue").reduce((a,x)=>a+x.amount,0);return card("Revenue Distribution · Total "+rs(t),`<div class="g r">${[[40,"Admin Earnings"],[35,"User Rewards"],[15,"Server Reserve"],[10,"Super Admin Reserve"]].map(([p,n])=>`<div>${p}% ${n}<b>${rs(Math.round(t*p)/100)}</b></div>`).join("")}</div>`)};
+const txns=n=>table(["Date","Type","Details","Amount"],D.l.slice(0,n).map(x=>[when(x.at),esc(x.type),esc(x.details),rs(x.amount)]));
+const views={
+Dashboard:()=>revenue()+stats()+card("Recent Transactions",txns(5)),
+"Users & Wallets":()=>card("Create or update a wallet",`<form id="wf">${field("uid","User ID (from app Profile)")}${field("playCoins","Play coins","number")}${field("cashBalance","Cash ₹","number")}${field("reason","Reason")}<button class="p">Save</button></form>`)+card("Wallets",table(["User ID","Coins","Cash","Premium",""],D.w.map(x=>[esc(x.id),+x.playCoins||0,rs(x.cashBalance),x.premium?"Yes":"No",`<button data-prem="${esc(x.id)}">${x.premium?"Remove":"Give"} premium</button>`]))),
+Revenue:()=>revenue()+card("Add verified ad revenue",`<form id="rf">${field("ref","Network statement ID")}${field("details","Network name")}${field("amount","Amount ₹","number")}<button class="p">Add</button></form>`)+card("Ledger",txns(100)),
+Withdrawals:()=>card("Record a user's request (₹99–₹149, one per day)",`<form id="df">${field("uid","User ID")}${field("upi","UPI ID")}${field("amount","Amount ₹","number")}<button class="p">Record</button></form>`)+card("Requests",table(["Date","User","UPI","Amount","Status","Action"],D.d.map(x=>[when(x.at),esc(x.uid),esc(x.upi),rs(x.amount),esc(x.status)+(x.utr?" · "+esc(x.utr):""),(x.status==="pending"?[["approved","Approve"],["rejected","Reject"]]:x.status==="approved"?[["paid","Mark paid"],["rejected","Reject"]]:[]).map(([s,n])=>`<button data-w="${esc(x.id)}" data-s="${s}">${n}</button>`).join(" ")]))),
+"Audit Logs":()=>card("Admin actions",table(["Date","Admin","Action"],D.a.map(x=>[when(x.at),esc(x.by),esc(x.action)]))),
+"Admin Profile":()=>{const u=auth.currentUser;return `<div class="card hero"><div class="av">🧔</div><div><h2>${esc(u.displayName||"Admin")} ✅</h2><b style="color:#fc0">${esc(me.role||"Admin")}</b><div>Admin ID: ${esc(me.adminId||u.uid)}</div><div>${esc(u.email)}</div><div>Joined: ${new Date(u.metadata.creationTime).toLocaleDateString("en-IN")}</div></div><button id="edit">✏️ Edit Profile</button></div>`+revenue()+stats()+card("Recent Transactions",txns(3))+`<div class="g"><button id="sec">🛡️ Security Settings</button><button id="cp">🔒 Change Password</button><button id="la">🕘 Login Activity</button><button id="out">⏻ Logout</button></div><div id="extra"></div>`}};
+const draw=()=>{$("title").textContent=tab;$("view").innerHTML=views[tab]();$("nc").textContent=D.d.filter(x=>x.status==="pending").length;[...$("side").querySelectorAll("button")].forEach(b=>b.classList.toggle("on",b.textContent===tab))};
+const load=async()=>{const [w,l,d,a]=await Promise.all(["wallets","ledger","withdrawals","audit"].map(all));const n=(p,q)=>(q.at?.seconds||0)-(p.at?.seconds||0);D={w,l:l.sort(n),d:d.sort(n),a:a.sort(n)};draw()};
+Object.keys(views).forEach(k=>{const b=document.createElement("button");b.textContent=k;b.onclick=()=>{tab=k;$("side").classList.remove("open");run(load)};$("side").append(b)});
+$("menu").onclick=()=>$("side").classList.toggle("open");$("sun").onclick=()=>document.body.classList.toggle("light");$("bell").onclick=()=>{tab="Withdrawals";draw()};
+$("in").onclick=()=>run(()=>U.signInWithEmailAndPassword(auth,$("em").value,$("pw").value));
+$("gg").onclick=()=>run(()=>U.signInWithPopup(auth,new U.GoogleAuthProvider()));
+const reset=m=>run(async()=>{await U.sendPasswordResetEmail(auth,m);say("Password reset link sent if the account exists.")});
+$("fp").onclick=()=>reset($("em").value);
+$("view").addEventListener("submit",e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target)),id=e.target.id;run(async()=>{
+ if(id==="wf"){const c=+f.playCoins,m=+f.cashBalance,uid=f.uid.trim();if(c<0||m<0)throw Error("Values cannot be negative.");if(!confirm("Set this wallet to "+c+" coins and ₹"+m+"?"))return;const b=F.writeBatch(db);b.set(F.doc(db,"wallets",uid),{playCoins:c,cashBalance:m},{merge:true});log(b,`Wallet ${uid}: ${c} coins, ₹${m}. ${f.reason}`);await b.commit()}
+ if(id==="rf"){const amount=+f.amount;if(!(amount>0))throw Error("Enter a valid amount.");const ref=F.doc(db,"ledger",f.ref.trim().replace(/\//g,"-"));await F.runTransaction(db,async t=>{if((await t.get(ref)).exists())throw Error("This statement ID is already added.");t.set(ref,{type:"Ad Revenue",details:f.details,amount,at:F.serverTimestamp()});log(t,"Revenue added ₹"+amount)})}
+ if(id==="df"){const amount=+f.amount,uid=f.uid.trim();if(amount<99||amount>149)throw Error("Amount must be ₹99 to ₹149.");const day=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata"}).format(new Date()),ref=F.doc(db,"withdrawals",uid+"_"+day);await F.runTransaction(db,async t=>{if((await t.get(ref)).exists())throw Error("Already has a request today.");const w=await t.get(F.doc(db,"wallets",uid));if((w.data()?.cashBalance||0)<amount)throw Error("Not enough cash balance.");t.set(ref,{uid,upi:f.upi,amount,status:"pending",at:F.serverTimestamp()});log(t,`Withdrawal recorded ${uid} ₹${amount}`)})}
+ await load();say("Saved.")})});
+$("view").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const u=auth.currentUser;run(async()=>{
+ if(b.dataset.prem){const id=b.dataset.prem,on=!D.w.find(x=>x.id===id).premium;if(!confirm(on?"Give premium? Confirm that payment is verified.":"Remove premium?"))return;const t=F.writeBatch(db);t.set(F.doc(db,"wallets",id),{premium:on},{merge:true});log(t,`Premium ${on?"given to":"removed from"} ${id}`);await t.commit();await load()}
+ if(b.dataset.w){const s=b.dataset.s,id=b.dataset.w;let utr="";if(s==="paid"){utr=(prompt("Pay by UPI first, then enter the transaction reference (UTR):")||"").trim();if(!utr)return}else if(!confirm(s+" this request?"))return;
+  await F.runTransaction(db,async t=>{const r=F.doc(db,"withdrawals",id),x=(await t.get(r)).data();if(!["pending","approved"].includes(x.status))throw Error("Already closed.");if(s==="paid"){const wr=F.doc(db,"wallets",x.uid),cash=(await t.get(wr)).data()?.cashBalance||0;if(cash<x.amount)throw Error("Not enough cash balance.");t.update(wr,{cashBalance:cash-x.amount});t.set(F.doc(db,"ledger","wd_"+id),{type:"Withdrawal",details:"UTR "+utr,amount:-x.amount,at:F.serverTimestamp()})}t.update(r,{status:s,utr});log(t,`Withdrawal ${id} ${s}`)});await load()}
+ if(b.id==="edit"){const n=(prompt("Display name",u.displayName||"")||"").trim();if(n){await U.updateProfile(u,{displayName:n});draw()}}
+ if(b.id==="cp")await reset(u.email);
+ if(b.id==="out")await U.signOut(auth);
+ if(b.id==="sec")$("extra").innerHTML=card("Security",`<p>Sign-in: ${esc(u.providerData.map(p=>p.providerId).join(", "))}</p><p>Email verified: ${u.emailVerified?"Yes":"No"}</p><p>Two-factor authentication: Not set up</p>`);
+ if(b.id==="la"){const r=(await all("logins")).sort((a,c)=>(c.at?.seconds||0)-(a.at?.seconds||0));$("extra").innerHTML=card("Login Activity",table(["Date","Admin","Device"],r.slice(0,20).map(x=>[when(x.at),esc(x.email),esc(x.device)])))}
+})});
+let logged="";
+U.onAuthStateChanged(auth,u=>run(async()=>{
+ $("app").style.display="none";$("gate").style.display="grid";$("view").innerHTML="";if(!u){logged="";return}
+ const s=await F.getDoc(F.doc(db,"admins",u.uid)).catch(()=>null);
+ if(!s?.exists()){say("Not an admin account. Your User ID: "+u.uid);await U.signOut(auth);return}
+ me=s.data();$("gate").style.display="none";$("app").style.display="block";
+ if(logged!==u.uid){logged=u.uid;await F.addDoc(F.collection(db,"logins"),{email:u.email,device:navigator.userAgent.slice(0,80),at:F.serverTimestamp()})}
+ await load()}));
+</script></body></html>
