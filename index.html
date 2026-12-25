@@ -227,7 +227,7 @@ var EE_SOC=[["facebook","Facebook",/(^|\.)(facebook\.com|fb\.com|fb\.me|fb\.watc
 function eeUrl(u){u=String(u||"").trim();if(!u||/\s/.test(u))return null;if(!/^[a-z][a-z0-9+.-]*:/i.test(u))u="https://"+u;try{var p=new URL(u);return /^https?:$/.test(p.protocol)&&p.hostname.indexOf(".")>0?p:null}catch(e){return null}}
 function eeTile(p,icon,bg,label,share){var box='<span style="display:grid;place-items:center;width:44px;height:44px;margin:0 auto 6px;border-radius:10px;background:'+bg+';color:#fff;font-weight:700;font-size:22px">'+icon+'</span>'+eeEsc(label),css='style="display:block;width:64px;text-align:center;text-decoration:none;color:inherit;font-size:12px;cursor:pointer;word-break:break-word"';
  return p?'<a '+css+' target="_blank" rel="noopener" href="'+eeEsc(p.href)+'"'+(share?' onclick="eeShare(1)"':'')+'>'+box+'</a>':'<a '+css+' onclick="toast(\'Invalid link\')">'+box+'<div style="color:#f87171">Invalid</div></a>'}
-function eeLinkBox(share){var l=window.eeLinks&&window.eeLinks.filter(function(x){return !/apk/i.test(x.title)}),m=window.eeLinkErr?"Links could not load. Check Firestore rules.":!l?"Loading links…":"",h="";
+function eeLinkBox(share){var l=window.eeLinks&&window.eeLinks.filter(function(x){return !/apk|(^|[^a-z])(qr|upi)([^a-z]|$)/i.test(x.title)}),m=window.eeLinkErr?"Links could not load. Check Firestore rules.":!l?"Loading links…":"",h="";
  if(!m){var used=[];
   EE_SOC.forEach(function(k){var p=null;for(var i=0;i<l.length;i++){var q=eeUrl(l[i].url);if(q&&k[2].test(q.hostname)&&used.indexOf(l[i])<0){p=q;used.push(l[i]);break}}
    h+=eeTile(p,p?'<i class="fa-brands fa-'+k[0]+'"></i>':"✕",p?k[3]:"#6b7280",k[1],share)});
@@ -1087,6 +1087,23 @@ setInterval(eeSaveLv,1000);addEventListener("pagehide",eeSaveLv);
 window.eeSetUser=function(u){try{var p=JSON.parse(localStorage.getItem("ee_lv_"+u.uid))||[0,0];S.lv=+p[0]||0;S.xp=+p[1]||0}catch(e){}EE.uid=u.uid;EE.email=u.email||"";EE.name=u.displayName||EE.email.split("@")[0];EE.photo=u.photoURL||"";eeRefresh()};
 window.eeSetWallet=function(w){EE.w=w;eeRefresh()};
 ["claim","redeem","buy","dualBuy","dualWithdraw","sendW","dualSendW","goPro","upgradePro","coinPro","cashPro","cancelPro","rd"].forEach(function(n){if(typeof window[n]=="function")window[n]=function(){toast("Not available yet: secure backend required.")}});
+
+/* Buy Premium: 4 payment options */
+function eePayLink(n){var re=new RegExp("(^|[^a-z])"+n+"([^a-z]|$)","i");return (window.eeLinks||[]).filter(function(x){return re.test(x.title)})[0]}
+function eeUpiId(){var x=eePayLink("upi");if(!x)return "";var u=String(x.url||"").trim(),m=u.match(/[?&]pa=([^&]+)/);try{u=m?decodeURIComponent(m[1]):u.replace(/^(https?:\/\/|upi:(\/\/)?)/i,"").replace(/\/$/,"")}catch(e){return ""}return /^[\w.-]{2,}@[a-zA-Z]{2,}$/.test(u)?u:""}
+function eeQrUrl(){var x=eePayLink("qr"),p=x&&eeUrl(x.url);return p?p.href:""}
+window.goPro=function(){var i=Number(S.plan)||0,price=[49,129,449][i],name=["1 month","3 months","1 year"][i];
+ function tile(k,icon,label,note,ok){return '<button id="eep_'+k+'" style="background:none;border:0;color:inherit;font:inherit;font-size:12px;cursor:pointer;padding:6px"><span style="display:grid;place-items:center;width:52px;height:52px;margin:0 auto 6px;border-radius:10px;background:'+(ok?"#7c3aed":"#6b7280")+';color:#fff;font-size:24px">'+(ok?icon:"✕")+'</span>'+label+'<div class="mu" style="font-size:11px">'+(ok?note:"Invalid")+'</div></button>'}
+ var id=eeUpiId(),qr=eeQrUrl();
+ modal('<b style="font-size:18px">Premium · '+name+' · ₹'+price+'</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px">'+tile("coin","🪙","Play Coins",i?"1 month only":"4,900 coins",true)+tile("cash","₹","Cash Balance",i?"1 month only":"Balance ₹"+S.dualCash.toFixed(2),true)+tile("upi","📲","UPI app","Pay ₹"+price,id)+tile("qr","▦","QR code","Scan and pay",qr)+'</div>',"Close");
+ var after="After paying, send the payment screenshot to support. Premium starts after it is verified.";
+ $("eep_coin").onclick=function(){if(i)toast("Coins buy only the 1 month plan");else coinPro()};
+ $("eep_cash").onclick=function(){if(i)toast("Cash Balance buys only the 1 month plan");else cashPro()};
+ $("eep_upi").onclick=function(){if(!id){toast("Invalid UPI");return}
+  var apps=[["phonepe://pay","PhonePe","#5f259f"],["tez://upi/pay","Google Pay","#1a73e8"],["paytmmp://pay","Paytm","#00a6e0"],["navi://pay","Navi","#2f7d4f"],["bhim://upi/pay","BHIM","#e8710a"],["upi://pay","Other UPI","#7c3aed"]],q="?pa="+encodeURIComponent(id)+"&pn=Easy%20Earn&am="+price+"&cu=INR&tn="+encodeURIComponent("Premium "+name);
+  modal('<b>Choose UPI app · ₹'+price+'</b><div class="mu" style="margin:6px 0;word-break:break-all">Pay to: '+eeEsc(id)+'</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">'+apps.map(function(x){return '<a href="'+x[0]+eeEsc(q)+'" style="text-decoration:none;color:inherit;font-size:12px;text-align:center"><span style="display:grid;place-items:center;width:48px;height:48px;margin:0 auto 6px;border-radius:10px;background:'+x[2]+';color:#fff;font-weight:700;font-size:20px">'+x[1].charAt(0)+'</span>'+x[1]+'</a>'}).join("")+'</div><div class="mu" style="margin-top:10px">'+after+'</div>',"Close")};
+ $("eep_qr").onclick=function(){if(!qr){toast("Invalid QR");return}modal('<b>Scan and pay ₹'+price+'</b><img src="'+eeEsc(qr)+'" alt="Payment QR" onerror="this.replaceWith(\'Invalid QR\')" style="display:block;width:220px;max-width:100%;margin:12px auto;border-radius:10px;background:#fff"><div class="mu">'+after+'</div>',"Close")};
+};
 </script>
 <script type="module" src="./auth.js"></script>
 <script>
