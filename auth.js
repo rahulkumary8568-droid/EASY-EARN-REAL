@@ -23,7 +23,21 @@ btns.forEach(b=>b.onclick=()=>msg("Login is still loading. Please wait."));
   $("eeLoginGate").style.display=u?"none":"flex"; msg("");
   if(!u)return;
   window.eeSetUser(u);
-  F.onSnapshot(F.collection(db,"links"),s=>{window.eeLinkErr=false;window.eeLinks=s.docs.map(d=>d.data()).filter(l=>String(l.url).startsWith("https://"));eeRefresh()},()=>{window.eeLinkErr=true;eeRefresh()});
+  /* links + promotional banners. Change BANNER_SETS if the admin panel uses another collection name. */
+  const BANNER_SETS=["banners","brands","promotions","promoBrands","brandPromotions"], store={};
+  const https=v=>String(v||"").startsWith("https://")?String(v):"";
+  const first=(d,keys)=>keys.map(k=>d[k]).find(v=>v)||"";
+  const publish=()=>{window.eeLinks=Object.values(store).flat();eeRefresh()};
+  ["links",...BANNER_SETS].forEach(name=>F.onSnapshot(F.collection(db,name),s=>{
+   store[name]=s.docs.map(x=>{const d=x.data(),banner=name!=="links";
+    const url=https(first(d,["url","link","targetUrl","destinationUrl","website"]));
+    const raw=String(first(d,["img","image","imageUrl","banner","bannerUrl","photo"]));
+    const img=raw.startsWith("data:image/")?raw:https(raw);
+    if(d.active===false||d.enabled===false||(!url&&!img))return null;
+    return {...d,title:String(first(d,["title","name","brand"])),url,img,eeBanner:banner}}).filter(Boolean);
+   if(name==="links")window.eeLinkErr=false;
+   console.info("EasyEarn",name,store[name].length);publish()},
+   e=>{console.warn("EasyEarn",name,e.code);if(name==="links"){window.eeLinkErr=true;eeRefresh()}}));
   F.onSnapshot(F.collection(db,"upis"),s=>{const id=s.docs.map(d=>String(d.data().upi||"").trim()).find(v=>/^[\w.-]+@[\w.-]+$/.test(v))||"";window.eeUpiId=()=>id},e=>console.warn("upis",e.code));
   F.onSnapshot(F.collection(db,"qrs"),s=>{const img=s.docs.map(d=>String(d.data().img||"")).find(v=>v.startsWith("data:image/"))||"";window.eeQrUrl=()=>img},e=>console.warn("qrs",e.code));
   F.onSnapshot(F.doc(db,"wallets",u.uid),s=>window.eeSetWallet(s.data()||{}),()=>window.toast&&toast("Could not load wallet."));
