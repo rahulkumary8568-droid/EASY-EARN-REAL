@@ -519,7 +519,7 @@ function eeHit(v){if(GM.done)return;GM.coin=Math.min(10,(GM.coin||0)+v*5);$("gtm
 window.eeHit=eeHit;
 function eeCollect(name,amt){var give=function(){if(window.eeBackend)claim("game",{event:"end",game:name,amount:amt,maxPerGame:10});else toast("Server not connected")};
  var claim=window.eeClaim;
- give();}
+ window.eeSponsored(1,give);}
 function begin(i){var g=G[i],st=$("gst"),df=Math.min(2,1+(Math.max(1,S.lv)-1)*.09);st.innerHTML="";GM.left=g[4];
  var ui={sc:function(v){GM.score=v;$("gsc").textContent=v},lv:function(n,m){$("ghint").innerHTML=m?Array(m).join(",").split(",").map(function(_,k){return '<span class="ht'+(k<n?"":" off")+'">♥</span>'}).join(""):""},time:function(){}};
  GM.tm=null;GM.stop=g[6](st,finishGame,ui,df)}
@@ -1318,7 +1318,7 @@ html:root body #om *:not(button){color:#fff}
  function today(){var d=new Date().toDateString(),v;try{v=JSON.parse(localStorage.getItem("ee_earned"))}catch(e){}return v&&v.d===d?v:{d:d,n:0}}
  function due(){var q=0;try{q=(+localStorage.getItem("ee_quits")||0)+1;localStorage.setItem("ee_quits",q)}catch(e){}return !(S.pro&&q%2)}
  window.eeAdBreak=function(){if(due())window.eeSponsored(1,function(){})};
- window.eeGameEnd=function(){render()};
+ window.eeGameEnd=function(){render();if(due())window.eeSponsored(1,function(){})};
  window.streak=function(){if(!window.eeBackend)return toast(wait);claim("daily")};
  var oldSpin=window.spin;if(oldSpin)window.spin=function(){if(!window.eeBackend)return toast(wait);return oldSpin.apply(this,arguments)};
  var oldTask=window.task;window.task=function(i){if(i===0&&window.eeBackend)return claim("video");toast(window.eeBackend?"Not available yet.":wait)};
@@ -1360,6 +1360,9 @@ html:root:not(.ee-light) body :is(#_a#_b#_c,.band,.gl,.pm,.gc2,.q,.mn,.game-line
   if(el.id==="gstart"||/openGame\(/.test(el.getAttribute("onclick")||""))return; /* no ad on Play / Start game */
   /* not wrapped: bottom bar, back/exit/pause, the ad itself, login screen, result button, in-game controls */
   if(el.closest(".nv,#eeAd,#eeLoginGate,#eeDisclaimerShade")||/^(Back|Exit game|Pause)$/.test(el.getAttribute("aria-label")||"")||el.closest("#gm")||el.closest(".gk")||/openGame\(/.test(el.getAttribute("onclick")||""))return;
+  /* only: withdraw/UPI, daily bonus, earn tasks, refer & earn, social links */
+  var oc=el.getAttribute("onclick")||"";
+  if(!(/withdraw|sendW|upi/i.test(oc+" "+el.textContent)||/^\s*(streak|task)\(/.test(oc)||el.closest(".shr")||(el.closest("#s-refer")&&!el.classList.contains("ee-mode"))))return;
   e.preventDefault();e.stopImmediatePropagation();
   window.eeSponsored(1,function(){pass=el;window.eeAdDone=true;try{el.click()}finally{pass=null;window.eeAdDone=false}});
  },true);
@@ -1372,7 +1375,7 @@ html:root:not(.ee-light) body :is(#_a#_b#_c,.band,.gl,.pm,.gc2,.q,.mn,.game-line
  var busy=false,turn=0;
  window.spin=function(){
   if(busy)return;
-  if(!(S.sp>0)){if((S.sps||0)>=5)return;S.sp=1;S.sps=(S.sps||0)+1;render();return}
+  if(!(S.sp>0)){if((S.sps||0)>=5)return;busy=true;window.eeSponsored(1,function(){busy=false;S.sp=1;S.sps=(S.sps||0)+1;render()});return}
   busy=true;S.sp--;render();turn+=1800+Math.floor(Math.random()*8)*45;
   var w=document.getElementById("wh");if(w){w.style.transition="transform 4s cubic-bezier(.15,.8,.2,1)";w.style.transform="rotate("+turn+"deg)"}
   setTimeout(function(){window.eeSponsored(1,function(){busy=false;if(window.eeBackend&&window.eeShowRealAd)window.eeClaim("spin",{});render()})},4200);
