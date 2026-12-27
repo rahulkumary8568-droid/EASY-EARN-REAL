@@ -6,7 +6,7 @@
         android:theme="@style/AppTheme"
         android:label="EASY EARN"
         android:icon="@drawable/ic_launcher"
-        android:roundIcon="@drawable/ic_launcher_round"
+        android:roundIcon="@drawable/ic_launcher"
         android:usesCleartextTraffic="false">
 
         <activity
