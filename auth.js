@@ -23,12 +23,18 @@ btns.forEach(b=>b.onclick=()=>msg("Login is still loading. Please wait."));
   $("eeLoginGate").style.display=u?"none":"flex"; msg("");
   if(!u)return;
   window.eeSetUser(u);
+  /* shared lists change rarely: fetch once, reuse for 10 minutes. Only the user's own wallet stays live. */
+  const cached=async(name,use,fail)=>{const key="ee_c_"+name,wrap=a=>({docs:a.map(d=>({data:()=>d}))});let old;
+   try{old=JSON.parse(localStorage.getItem(key))}catch(e){}
+   if(old&&Date.now()-old.t<600000)return use(wrap(old.d));
+   try{const q=await F.getDocs(F.collection(db,name)),d=q.docs.map(x=>x.data());try{localStorage.setItem(key,JSON.stringify({t:Date.now(),d}))}catch(e){}use(wrap(d))}
+   catch(e){if(old)use(wrap(old.d));else if(fail)fail(e)}};
   /* links + promotional banners. Change BANNER_SETS if the admin panel uses another collection name. */
   const BANNER_SETS=["banners","brands","promotions","promoBrands","brandPromotions"], store={};
   const https=v=>String(v||"").startsWith("https://")?String(v):"";
   const first=(d,keys)=>keys.map(k=>d[k]).find(v=>v)||"";
   const publish=()=>{window.eeLinks=Object.values(store).flat();eeRefresh()};
-  ["links",...BANNER_SETS].forEach(name=>F.onSnapshot(F.collection(db,name),s=>{
+  ["links",...BANNER_SETS].forEach(name=>cached(name,s=>{
    store[name]=s.docs.map(x=>{const d=x.data(),banner=name!=="links";
     const url=https(first(d,["url","link","targetUrl","destinationUrl","website"]));
     const raw=String(first(d,["img","image","imageUrl","banner","bannerUrl","photo"]));
@@ -38,8 +44,8 @@ btns.forEach(b=>b.onclick=()=>msg("Login is still loading. Please wait."));
    if(name==="links")window.eeLinkErr=false;
    console.info("EasyEarn",name,store[name].length);publish()},
    e=>{console.warn("EasyEarn",name,e.code);if(name==="links"){window.eeLinkErr=true;eeRefresh()}}));
-  F.onSnapshot(F.collection(db,"upis"),s=>{const id=s.docs.map(d=>String(d.data().upi||"").trim()).find(v=>/^[\w.-]+@[\w.-]+$/.test(v))||"";window.eeUpiId=()=>id},e=>console.warn("upis",e.code));
-  F.onSnapshot(F.collection(db,"qrs"),s=>{const img=s.docs.map(d=>String(d.data().img||"")).find(v=>v.startsWith("data:image/"))||"";window.eeQrUrl=()=>img},e=>console.warn("qrs",e.code));
+  cached("upis",s=>{const id=s.docs.map(d=>String(d.data().upi||"").trim()).find(v=>/^[\w.-]+@[\w.-]+$/.test(v))||"";window.eeUpiId=()=>id},e=>console.warn("upis",e.code));
+  cached("qrs",s=>{const img=s.docs.map(d=>String(d.data().img||"")).find(v=>v.startsWith("data:image/"))||"";window.eeQrUrl=()=>img},e=>console.warn("qrs",e.code));
   F.onSnapshot(F.doc(db,"wallets",u.uid),s=>window.eeSetWallet(s.data()||{}),()=>window.toast&&toast("Could not load wallet."));
  });
 })().catch(fail);
