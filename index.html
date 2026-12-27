@@ -514,13 +514,12 @@ function openGame(i){clearInterval(GM.pre);clearInterval(GM.tm);if(GM.stop)GM.st
 function intro(i){var g=G[i];$("gst").innerHTML='<div class="intro">'+art(g)+'<h3>'+g[0]+'</h3><p>'+g[5]+'</p><div class="chips2">'+g[8].split(" · ").map(function(f){return "<span>"+f+"</span>"}).join("")+'</div><div class="gl" style="padding:9px 12px;margin:8px 0;background:#ffffff08"><div class="row sp"><b>LEVEL '+(S.lv||0)+'</b><span class="mu">'+eeNext()+'</span></div><div class="bar" style="margin-top:8px"><i style="width:'+Math.min(100,((S.lv||0)%10)*10)+'%"></i></div></div><div class="mu">Best score: <b style="color:var(--g)">'+(BS[g[0]]||0)+'</b> · Coins only after an ad</div><button class="bt g" id="gstart">Start game</button></div>';$("gstart").onclick=function(){countdown(i)}}
 function setDf(k,i){GM.dfi=0;intro(i)}
 function countdown(i){clearInterval(GM.pre);clearInterval(GM.tm);if(GM.stop){GM.stop();GM.stop=null}PZ=0;var n=3,token=GM;$ ("gst").innerHTML='<div class="cdn" id="cdn"><span class="cdn-num">3</span><small>GET READY</small></div>';GM.pre=setInterval(function(){if(GM!==token||GM.done){clearInterval(token.pre);return}var el=$("cdn");if(!el){clearInterval(token.pre);return}n--;if(n>0){el.querySelector('.cdn-num').textContent=n;el.style.animation='none';void el.offsetWidth;el.style.animation='countPop .62s cubic-bezier(.2,1.4,.4,1)'}else if(n===0){el.querySelector('.cdn-num').textContent='GO!';el.classList.add('go');el.style.animation='none';void el.offsetWidth;el.style.animation='countPop .62s cubic-bezier(.2,1.4,.4,1)'}else{clearInterval(token.pre);token.pre=null;begin(i)}},680)}
-function eeCoin(){return Math.floor((GM.coin||0)*10+1e-6)/10}
-function eeHit(v){if(GM.done)return;GM.coin=Math.min(10,(GM.coin||0)+v);$("gtm").textContent=eeChip()+" · 🪙 "+eeCoin()}
+function eeCoin(){return Math.floor((GM.coin||0)*2+1e-6)/2}
+function eeHit(v){if(GM.done)return;GM.coin=Math.min(10,(GM.coin||0)+v*5);$("gtm").textContent=eeChip()+" · 🪙 "+eeCoin()}
 window.eeHit=eeHit;
 function eeCollect(name,amt){var give=function(){if(window.eeBackend)claim("game",{event:"end",game:name,amount:amt,maxPerGame:10});else toast("Server not connected")};
  var claim=window.eeClaim;
- if(typeof window.eeShowRealAd=="function")return window.eeShowRealAd("Sponsored ad",give);
- modal('<b style="font-size:20px">Sponsored ad</b><div class="num" id="oc">15</div><div class="mu">Watch the full ad to collect. It cannot be skipped.</div><div class="mu" style="margin-top:8px">Ad network is not connected yet, so no coins are added now.</div>',"Close",function(){render()},15)}
+ give();}
 function begin(i){var g=G[i],st=$("gst"),df=Math.min(2,1+(Math.max(1,S.lv)-1)*.09);st.innerHTML="";GM.left=g[4];
  var ui={sc:function(v){GM.score=v;$("gsc").textContent=v},lv:function(n,m){$("ghint").innerHTML=m?Array(m).join(",").split(",").map(function(_,k){return '<span class="ht'+(k<n?"":" off")+'">♥</span>'}).join(""):""},time:function(){}};
  GM.tm=null;GM.stop=g[6](st,finishGame,ui,df)}
@@ -551,7 +550,7 @@ function publish(){var d=S.draft;if(!d.brand.trim()||!d.title.trim()){toast("Ent
 function togB(id){S.brands.forEach(function(b){if(b.id==id)b.on=b.on?0:1});saveB();render()}
 function delB(id){S.brands=S.brands.filter(function(b){return b.id!=id});saveB();render()}
 function hideB(id){S.hid[id]=1;render()}
-function toast(m){m=String(m);if(/demo/i.test(m))m="Not available yet";else if(!(window.eeBackend&&window.eeShowRealAd)&&/(coin|₹)/i.test(m)&&/(\+ ?\d|added|credited|won)/i.test(m))m="Rewards are not credited yet";var t=$("ts");t.textContent=m;t.style.display="block";clearTimeout(t._h);t._h=setTimeout(function(){t.style.display="none"},2200)}
+function toast(m){if(/server|not available|not credited|no ad |backend/i.test(m))return;m=String(m);if(/demo/i.test(m))m="Not available yet";else if(!(window.eeBackend&&window.eeShowRealAd)&&/(coin|₹)/i.test(m)&&/(\+ ?\d|added|credited|won)/i.test(m))m="Rewards are not credited yet";var t=$("ts");t.textContent=m;t.style.display="block";clearTimeout(t._h);t._h=setTimeout(function(){t.style.display="none"},2200)}
 function chip(){return '<span class="chip"><i class="coin">★</i>'+C(S.av)+'</span>'}
 function top(t,b){return '<div class="hd"><button class="ib" aria-label="Back" onclick="go(\''+(b||"home")+'\')">'+ic("back")+'</button><b>'+t+'</b>'+chip()+'</div>'}
 function tabs(k,l){return '<div class="tabs" role="tablist">'+l.map(function(x){return '<button class="tab '+(S.t[k]==x?"on":"")+'" onclick="tab(\''+k+'\',\''+x+'\')">'+x+'</button>'}).join("")+'</div>'}
@@ -1301,7 +1300,7 @@ html:root body #om *:not(button){color:#fff}
    The server (never this page) decides coins: floor(adRevenueRupees*0.35*coinsPerRupee), same for free and premium. */
 (function(){
  var wait="Coins start after the server is connected.";
- function ads(n,done){if(typeof window.eeShowRealAd!=="function")return toast("No ad available. No coins added.");if(!n)return done();window.eeShowRealAd("Reward ad",function(){ads(n-1,done)})}
+ function ads(n,done){if(window.eeAdDone)return done();if(typeof window.eeShowRealAd!=="function")return toast("No ad available. No coins added.");if(!n)return done();window.eeShowRealAd("Reward ad",function(){ads(n-1,done)})}
  var round=0;
  window.eeClaim=function(a,b){claim(a,b)};
  function claim(type,data){var v=today();if(v.n>=MAX)return toast("Daily limit of 1000 coins reached");data=data||{};data.revenueShare=0.35;data.wallet="playCoins";data.dailyMax=MAX;
@@ -1318,11 +1317,11 @@ html:root body #om *:not(button){color:#fff}
  var MAX=1000;
  function today(){var d=new Date().toDateString(),v;try{v=JSON.parse(localStorage.getItem("ee_earned"))}catch(e){}return v&&v.d===d?v:{d:d,n:0}}
  function due(){var q=0;try{q=(+localStorage.getItem("ee_quits")||0)+1;localStorage.setItem("ee_quits",q)}catch(e){}return !(S.pro&&q%2)}
- window.eeAdBreak=function(){if(due()&&typeof window.eeShowRealAd==="function")window.eeShowRealAd("Game break",function(){})};
- window.eeGameEnd=function(){render();window.eeAdBreak()};
- window.streak=function(){if(!window.eeBackend)return toast(wait);ads(2,function(){claim("daily")})};
+ window.eeAdBreak=function(){if(due())window.eeSponsored(1,function(){})};
+ window.eeGameEnd=function(){render()};
+ window.streak=function(){if(!window.eeBackend)return toast(wait);claim("daily")};
  var oldSpin=window.spin;if(oldSpin)window.spin=function(){if(!window.eeBackend)return toast(wait);return oldSpin.apply(this,arguments)};
- var oldTask=window.task;window.task=function(i){if(i===0&&window.eeBackend)return ads(1,function(){claim("video")});toast(window.eeBackend?"Not available yet.":wait)};
+ var oldTask=window.task;window.task=function(i){if(i===0&&window.eeBackend)return claim("video");toast(window.eeBackend?"Not available yet.":wait)};
  /* level depends only on coins recorded by the server: 500, 1500, 3000, 5000 ... */
  function coins(){try{return window.eeBackend&&+window.eeW.lifetimeCoins||0}catch(e){return 0}}
  function need(l){return l?50+50*l:0}
@@ -1341,5 +1340,43 @@ html:root:not(.ee-light) body :is(#_a#_b#_c,.ph),html:root body :is(#_a#_b#_c,#g
 html:root:not(.ee-light) body :is(#_a#_b#_c,.band,.gl,.pm,.gc2,.q,.mn,.game-line,.intro){background:linear-gradient(160deg,#6252ad,#4f4196)!important}
 #gst{position:relative}#gst::after{content:"";position:absolute;inset:0;background:#ffffff14;pointer-events:none;border-radius:inherit;z-index:1}
 </style>
+<style id="ee-ad">#eeAd{position:fixed;inset:0;z-index:100000;background:#0b0720f2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#fff;font:700 24px system-ui}#eeAd button{min-width:180px;padding:12px;border:0;border-radius:14px;background:#f7d57a;color:#2b1a05;font:700 16px system-ui}#eeAd button:disabled{opacity:.45}</style>
+<script>
+(function(){
+ /* one screen for every ad; a real provider (window.eeShowRealAd) replaces it. No skip button. */
+ window.eeSponsored=function(n,done){
+  if(n<1)return done();
+  if(typeof window.eeShowRealAd==="function")return window.eeShowRealAd("Sponsored ad",function(){window.eeSponsored(n-1,done)});
+  if(document.getElementById("eeAd"))return;
+  var o=document.createElement("div"),s=window.EE_AD_SECONDS||30;o.id="eeAd";o.innerHTML="<div>Sponsored ad</div><button disabled>"+s+"</button>";document.body.appendChild(o);
+  var b=o.querySelector("button"),iv=setInterval(function(){if(document.hidden)return;if(--s>0)b.textContent=s;else{clearInterval(iv);b.disabled=false;b.textContent="Close"}},1000);
+  b.onclick=function(){o.remove();window.eeSponsored(n-1,done)};
+ };
+ var pass=null;
+ window.addEventListener("click",function(e){
+  if(!e.isTrusted)return;
+  var el=e.target.closest&&e.target.closest("button,a,[role=button],label.bt,[onclick]");
+  if(!el||el===pass)return;
+  /* not wrapped: bottom bar, back/exit/pause, the ad itself, login screen, result button, in-game controls */
+  if(el.closest(".nv,#eeAd,#eeLoginGate,#eeDisclaimerShade")||/^(Back|Exit game|Pause)$/.test(el.getAttribute("aria-label")||"")||(el.closest("#gm")&&el.id!=="gstart"))return;
+  e.preventDefault();e.stopImmediatePropagation();
+  window.eeSponsored(1,function(){pass=el;window.eeAdDone=true;try{el.click()}finally{pass=null;window.eeAdDone=false}});
+ },true);
+})();
+</script>
+<style id="ee-share-names">html.ee-light body .ph .shr button{color:#241750!important;-webkit-text-fill-color:#241750}html.ee-light body .ph .shr button>:first-child,html.ee-light body .ph .shr button>:first-child *{color:#fff!important;-webkit-text-fill-color:#fff}</style>
+<script>
+/* spin: ad for the chance, ad before spinning (button), ad after the wheel stops; coins only from the server */
+(function(){
+ var busy=false,turn=0;
+ window.spin=function(){
+  if(busy)return;
+  if(!(S.sp>0)){if((S.sps||0)>=5)return;S.sp=1;S.sps=(S.sps||0)+1;render();return}
+  busy=true;S.sp--;render();turn+=1800+Math.floor(Math.random()*8)*45;
+  var w=document.getElementById("wh");if(w){w.style.transition="transform 4s cubic-bezier(.15,.8,.2,1)";w.style.transform="rotate("+turn+"deg)"}
+  setTimeout(function(){window.eeSponsored(1,function(){busy=false;if(window.eeBackend&&window.eeShowRealAd)window.eeClaim("spin",{});render()})},4200);
+ };
+})();
+</script>
 </body>
 </html>
