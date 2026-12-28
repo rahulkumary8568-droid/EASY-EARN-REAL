@@ -11,7 +11,13 @@ btns.forEach(b=>b.onclick=()=>msg("Login is still loading. Please wait."));
  const app=A.initializeApp(firebaseConfig), auth=au.getAuth(app), db=F.getFirestore(app);
  const creds=()=>[$("eeEmail").value.trim(),$("eePass").value];
  const run=async f=>{msg("Please wait…");try{await f()}catch(e){fail(e)}};
- $("eeGoogle").onclick=()=>run(async()=>{const p=new au.GoogleAuthProvider();
+ /* Inside the Android app Google blocks web popups, so the phone's own account picker is used. */
+ const GOOGLE_WEB_CLIENT_ID="PASTE_WEB_CLIENT_ID.apps.googleusercontent.com";
+ window.eeGoogleToken=t=>run(()=>au.signInWithCredential(auth,au.GoogleAuthProvider.credential(t)));
+ window.eeGoogleError=m=>msg("Google login: "+m);
+ $("eeGoogle").onclick=()=>run(async()=>{
+  if(window.EEAndroid){window.EEAndroid.signIn(GOOGLE_WEB_CLIENT_ID);return}
+  const p=new au.GoogleAuthProvider();p.setCustomParameters({prompt:"select_account"});
   try{await au.signInWithPopup(auth,p)}catch(e){
    if(["auth/popup-blocked","auth/operation-not-supported-in-this-environment"].includes(e.code))await au.signInWithRedirect(auth,p);else throw e}});
  $("eeLogin").onclick=()=>run(()=>au.signInWithEmailAndPassword(auth,...creds()));
