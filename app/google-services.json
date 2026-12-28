@@ -14,6 +14,22 @@
       },
       "oauth_client": [
         {
+          "client_id": "104227346048-dfdbaumk6tnhng59t06voujadqu3f3qe.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.easyearn.app",
+            "certificate_hash": "9076510b7d8f1165420f1687627cbd79f9ade071"
+          }
+        },
+        {
+          "client_id": "104227346048-rnoig4t2o2fs08ilc8jv9ptsijk3vsda.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.easyearn.app",
+            "certificate_hash": "3b48da0c9edad52730af2d3ff9e48894d0b44a7e"
+          }
+        },
+        {
           "client_id": "104227346048-q32juk96bt66g5qqh81fji5q1em1quo2.apps.googleusercontent.com",
           "client_type": 3
         }
