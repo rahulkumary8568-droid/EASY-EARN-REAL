@@ -85,9 +85,9 @@ class GoogleBridgeInit : ContentProvider(), Application.ActivityLifecycleCallbac
     override fun onActivitySaveInstanceState(a: Activity, b: Bundle) {}
     override fun onActivityDestroyed(a: Activity) {}
 
-    override fun query(u: Uri, p: Array<String>?, s: String?, a: Array<String>?, o: String?): Cursor? = null
+    override fun query(u: Uri, p: Array<out String>?, s: String?, a: Array<out String>?, o: String?): Cursor? = null
     override fun getType(u: Uri): String? = null
     override fun insert(u: Uri, v: ContentValues?): Uri? = null
-    override fun delete(u: Uri, s: String?, a: Array<String>?) = 0
-    override fun update(u: Uri, v: ContentValues?, s: String?, a: Array<String>?) = 0
+    override fun delete(u: Uri, s: String?, a: Array<out String>?) = 0
+    override fun update(u: Uri, v: ContentValues?, s: String?, a: Array<out String>?) = 0
 }
