@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "104227346048",
+    "project_id": "easy-earn-real-80d0f",
+    "storage_bucket": "easy-earn-real-80d0f.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:104227346048:android:454c19e5151ddd02083865",
+        "android_client_info": {
+          "package_name": "com.easyearn.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "104227346048-q32juk96bt66g5qqh81fji5q1em1quo2.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBiFZ3aOeGUA-GHiEmYohYMdCgsD-GWGBU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "104227346048-q32juk96bt66g5qqh81fji5q1em1quo2.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
