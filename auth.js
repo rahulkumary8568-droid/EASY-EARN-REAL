@@ -23,6 +23,7 @@ btns.forEach(b=>b.onclick=()=>msg("Login is still loading. Please wait."));
   $("eeLoginGate").style.display=u?"none":"flex"; msg("");
   if(!u)return;
   window.eeSetUser(u);
+  F.setDoc(F.doc(db,"users",u.uid),{email:u.email||"",name:u.displayName||(u.email||"").split("@")[0],createdAt:Date.parse(u.metadata.creationTime),lastSeen:Date.now()}).catch(e=>console.warn("users",e.code));
   /* shared lists change rarely: fetch once, reuse for 10 minutes. Only the user's own wallet stays live. */
   const cached=async(name,use,fail)=>{const key="ee_c_"+name,wrap=a=>({docs:a.map(d=>({data:()=>d}))});let old;
    try{old=JSON.parse(localStorage.getItem(key))}catch(e){}
@@ -46,6 +47,6 @@ btns.forEach(b=>b.onclick=()=>msg("Login is still loading. Please wait."));
    e=>{console.warn("EasyEarn",name,e.code);if(name==="links"){window.eeLinkErr=true;eeRefresh()}}));
   cached("upis",s=>{const id=s.docs.map(d=>String(d.data().upi||"").trim()).find(v=>/^[\w.-]+@[\w.-]+$/.test(v))||"";window.eeUpiId=()=>id},e=>console.warn("upis",e.code));
   cached("qrs",s=>{const img=s.docs.map(d=>String(d.data().img||"")).find(v=>v.startsWith("data:image/"))||"";window.eeQrUrl=()=>img},e=>console.warn("qrs",e.code));
-  F.onSnapshot(F.doc(db,"wallets",u.uid),s=>window.eeSetWallet(s.data()||{}),()=>window.toast&&toast("Could not load wallet."));
+  F.onSnapshot(F.doc(db,"wallets",u.uid),s=>{const w={...(s.data()||{})};w.premium=w.premium===true&&(!w.premiumUntil||w.premiumUntil>Date.now());window.eeSetWallet(w)},()=>window.toast&&toast("Could not load wallet."));
  });
 })().catch(fail);
