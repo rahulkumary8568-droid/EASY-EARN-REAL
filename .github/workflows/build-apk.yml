@@ -35,10 +35,12 @@ jobs:
         env:
           KEY_B64: ${{ secrets.EE_KEYSTORE_BASE64 }}
         run: |
-          if [ -n "$KEY_B64" ]; then
-            echo "$KEY_B64" | base64 -d > "$RUNNER_TEMP/ee.p12"
-            echo "EE_KEYSTORE=$RUNNER_TEMP/ee.p12" >> "$GITHUB_ENV"
+          if [ -z "$KEY_B64" ]; then
+            echo "::error::EE_KEYSTORE_BASE64 secret is missing. Google login would break."
+            exit 1
           fi
+          echo "$KEY_B64" | base64 -d > "$RUNNER_TEMP/ee.p12"
+          echo "EE_KEYSTORE=$RUNNER_TEMP/ee.p12" >> "$GITHUB_ENV"
 
       - name: Build APK
         env:
