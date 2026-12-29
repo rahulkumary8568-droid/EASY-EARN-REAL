@@ -33,18 +33,22 @@ jobs:
 
       - name: Prepare signing key
         env:
-          KEY_B64: ${{ secrets.EE_KEYSTORE_BASE64 }}
+          RAW_PASSWORD: ${{ secrets.EE_KEYSTORE_PASSWORD }}
         run: |
-          if [ -z "$KEY_B64" ]; then
-            echo "::error::EE_KEYSTORE_BASE64 secret is missing. Google login would break."
+          PASS=$(printf '%s' "$RAW_PASSWORD" | tr -d '[:space:]')
+          KEY="$GITHUB_WORKSPACE/easy-earn-signing-key.p12"
+          if [ ! -f "$KEY" ]; then
+            echo "::error::easy-earn-signing-key.p12 file repo mein nahi hai."
             exit 1
           fi
-          echo "$KEY_B64" | base64 -d > "$RUNNER_TEMP/ee.p12"
-          echo "EE_KEYSTORE=$RUNNER_TEMP/ee.p12" >> "$GITHUB_ENV"
+          if ! keytool -list -storetype pkcs12 -keystore "$KEY" -storepass "$PASS" -alias eedebug > /dev/null 2>&1; then
+            echo "::error::EE_KEYSTORE_PASSWORD secret galat hai."
+            exit 1
+          fi
+          echo "EE_KEYSTORE=$KEY" >> "$GITHUB_ENV"
+          echo "EE_KEYSTORE_PASSWORD=$PASS" >> "$GITHUB_ENV"
 
       - name: Build APK
-        env:
-          EE_KEYSTORE_PASSWORD: ${{ secrets.EE_KEYSTORE_PASSWORD }}
         run: gradle assembleDebug
 
       - name: Show APK Signing Fingerprints
