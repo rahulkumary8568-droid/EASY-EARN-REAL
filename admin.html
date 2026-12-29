@@ -109,7 +109,9 @@ U.onAuthStateChanged(auth,async u=>{
   const adminSnap=await F.getDoc(F.doc(db,"admins",u.uid));
   adminData=adminSnap.exists()?adminSnap.data():null;
  }catch(e){adminReadError=e}
- const role=adminData?.role;
+ const rawRole=String(adminData?.role||"").trim().toLowerCase();
+ // Accept the existing Firestore role value "Admin" as the Main Admin role.
+ const role=rawRole==="admin"?"main":rawRole;
  if(role!=="main"&&role!=="super"){
   const box=el("section","",$("app"));
   el("h3","Admin permission नहीं मिली",box);
@@ -118,12 +120,12 @@ U.onAuthStateChanged(auth,async u=>{
   el("p","आपका Firebase UID:",box);
   const uid=el("code",u.uid,box);uid.style.cssText="display:block;overflow-wrap:anywhere;padding:10px;background:#0d1230;border-radius:8px";
   el("p",'Firestore में admins Collection के अंदर इसी UID को Document ID बनाकर ये fields रखें:',box);
-  const example=el("pre",'role: "main"\\nemail: "'+(u.email||"rahulkumary8568@gmail.com")+'"',box);
+  const example=el("pre",'role: "main"\nemail: "'+(u.email||"rahulkumary8568@gmail.com")+'"',box);
   example.style.cssText="white-space:pre-wrap;overflow-wrap:anywhere;background:#0d1230;padding:12px;border-radius:8px";
   const copy=el("button","Copy UID",box);copy.onclick=()=>navigator.clipboard?.writeText(u.uid);
   if(adminReadError)el("p","Firestore read error: "+(adminReadError.code||adminReadError.message)+" — Firestore Rules में signed-in user को admins/{uid} पढ़ने की अनुमति जाँचें।",box);
   else if(!adminData)el("p","कारण: admins/"+u.uid+" Document मौजूद नहीं है।",box);
-  else el("p","मौजूदा role: "+String(role||"(खाली)")+" — role को main या super करें।",box);
+  else el("p","मौजूदा role: "+String(adminData?.role||"(खाली)")+" — role main, super या Admin होना चाहिए।",box);
   el("p","सुरक्षा के लिए Admin role को केवल Firebase Console या सुरक्षित server से सेट करें; HTML से खुद को Admin बनाना सुरक्षित नहीं है।",box);
   el("button","Logout",box).onclick=()=>U.signOut(auth);
   say("Admin permission missing · UID: "+u.uid);return
