@@ -1,7 +1,7 @@
 <!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Easy Earn Admin</title>
-<style>body{margin:0;padding:16px;background:#0d1230;color:#fff;font:15px system-ui;max-width:640px;margin:auto}section{background:#1a2150;border:1px solid #b99a4a;border-radius:14px;padding:14px;margin:12px 0}input,button,select{font:inherit;padding:10px;border-radius:9px;border:1px solid #6b73a8;margin:4px 0;box-sizing:border-box}input{width:100%}button{background:#e8c25a;color:#1b1400;border:0;font-weight:700}.row{display:flex;gap:8px;align-items:center;justify-content:space-between;border-top:1px solid #ffffff22;padding:8px 0;word-break:break-all}#msg{color:#ffd769;min-height:20px}.back{position:sticky;top:8px}svg.g{width:100%;background:#0d1230;border-radius:8px}</style></head><body>
+<style>body{margin:0;padding:16px 16px 88px;background:#0d1230;color:#fff;font:15px system-ui;max-width:640px;margin:auto}section{background:#1a2150;border:1px solid #b99a4a;border-radius:14px;padding:14px;margin:12px 0}input,button,select{font:inherit;padding:10px;border-radius:9px;border:1px solid #6b73a8;margin:4px 0;box-sizing:border-box}input{width:100%}button{background:#e8c25a;color:#1b1400;border:0;font-weight:700}.row{display:flex;gap:8px;align-items:center;justify-content:space-between;border-top:1px solid #ffffff22;padding:8px 0;word-break:break-all}#msg{color:#ffd769;min-height:20px}.back{position:fixed;left:max(14px,calc((100vw - 640px)/2 + 14px));top:12px;z-index:99;box-shadow:0 4px 16px #0008}.password-wrap{display:flex;gap:6px;align-items:center}.password-wrap input{flex:1;min-width:0}.password-wrap button{white-space:nowrap}svg.g{width:100%;background:#0d1230;border-radius:8px}</style></head><body>
 <h2>Easy Earn · Admin</h2><div id="msg">लोड हो रहा है…</div>
-<section id="login" hidden><input id="em" type="email" placeholder="Admin email"><input id="pw" type="password" placeholder="Password"><button id="in">Login</button></section>
+<section id="login" hidden><label for="em">Admin Email</label><input id="em" type="email" autocomplete="username" value="rahulkumary8568@gmail.com" placeholder="Admin email"><label for="pw">Password</label><div class="password-wrap"><input id="pw" type="password" autocomplete="current-password" placeholder="Password"><button type="button" id="showPw" aria-label="पासवर्ड दिखाएँ">👁</button></div><button id="in">Login</button><button type="button" id="forgot">Forgot Password?</button></section>
 <div id="app"></div>
 <script type="module">
 import {firebaseConfig} from "./firebase-config.js";
@@ -23,6 +23,15 @@ function panel(title,col,fields,canEdit){
    editing=null;Object.values(inputs).forEach(i=>i.value="")})}
  const list=el("div","",s);
  stops.push(F.onSnapshot(F.collection(db,col),q=>{list.textContent="";q.forEach(x=>{const d=x.data(),r=el("div","",list);r.className="row";el("span",(d.title||d.upi||"QR image")+(d.url?" — "+d.url:"")+(d.active===false?" (बंद)":""),r);
+  if(col==="upis"||col==="qrs"){
+   const total=el("b","कुल प्राप्त: ₹0.00",r);total.style.cssText="color:#77e6a1;white-space:nowrap";
+   const amountRef=F.query(F.collection(db,"payment_records"),F.where("destinationId","==",x.id));
+   stops.push(F.onSnapshot(amountRef,payments=>{
+    let sum=0;
+    payments.forEach(p=>{const v=p.data(),status=String(v.status||"").toLowerCase();if(["verified","success","successful","paid","completed"].includes(status)){const n=Number(v.amount);if(Number.isFinite(n)&&n>0)sum+=n}});
+    total.textContent="कुल प्राप्त: ₹"+sum.toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
+   },e=>{total.textContent="कुल प्राप्त: उपलब्ध नहीं";say("Payment total error: "+e.code)}));
+  }
   if(!canEdit)return;const b=el("span","",r);
   el("button","Edit",b).onclick=()=>{editing=x.id;for(const [k,,type] of fields)if(type!=="file")inputs[k].value=d[k]||"";say("बदलकर Save दबाइए")};
   if(col==="links"||col==="banners")el("button",d.active===false?"Publish":"Unpublish",b).onclick=run(()=>F.updateDoc(x.ref,{active:d.active===false}));
@@ -48,8 +57,22 @@ function home(){clear();const s=el("section","",$("app"));
  go("Users / Accounts",run(users));go("User graph",run(graph));
  go("Social links",()=>panel("Social media links","links",[["title","Title"],["url","https:// link","url"]],main));
  go("Banners",()=>panel("Promotional banners","banners",[["title","Title"],["url","https:// link","url"],["img","Banner फ़ोटो","file"]],true));
- if(main){go("UPI / QR",()=>{panel("UPI ID","upis",[["upi","name@bank"]],true);panel("Payment QR","qrs",[["img","QR फ़ोटो","file"]],true)});go("Super Admin",admins)}
+ if(main){go("UPI / QR",()=>{panel("UPI ID","upis",[["upi","name@bank"]],true);panel("Payment QR","qrs",[["title","Scanner का नाम"],["img","QR फ़ोटो","file"]],true)});go("Super Admin",admins)}
+ go("Change Admin Password",changePassword);
  el("button","Logout",s).onclick=()=>U.signOut(auth)}
+function changePassword(){
+ const s=el("section","",$("app"));el("h3","Change Admin Password",s);
+ el("p","नया पासवर्ड कम से कम 8 अक्षर का रखें।",s);
+ const p=el("input","",s);p.type="password";p.autocomplete="new-password";p.placeholder="New password (कम से कम 8)";
+ const c=el("input","",s);c.type="password";c.autocomplete="new-password";c.placeholder="Confirm new password";
+ const toggle=el("button","👁 पासवर्ड दिखाएँ",s);toggle.type="button";toggle.onclick=()=>{const show=p.type==="password";p.type=c.type=show?"text":"password";toggle.textContent=show?"🙈 पासवर्ड छिपाएँ":"👁 पासवर्ड दिखाएँ"};
+ el("button","Update Password",s).onclick=run(async()=>{
+  if(p.value.length<8)throw new Error("Password कम से कम 8 अक्षर का होना चाहिए");
+  if(p.value!==c.value)throw new Error("दोनों password एक जैसे नहीं हैं");
+  if(!auth.currentUser)throw new Error("पहले login करें");
+  await U.updatePassword(auth.currentUser,p.value);p.value=c.value="";say("Password सफलतापूर्वक बदल गया।");
+ });
+}
 const allUsers=async()=>(await F.getDocs(F.collection(db,"users"))).docs.map(d=>({id:d.id,...d.data()}));
 async function users(){const list=await allUsers(),s=el("section","",$("app"));el("h3","Users ("+list.length+")",s);
  const q=el("input","",s);q.placeholder="Email, नाम या UID से search करें";const out=el("div","",s);
@@ -76,6 +99,8 @@ async function graph(){const list=await allUsers(),s=el("section","",$("app"));e
  const N="http://www.w3.org/2000/svg",svg=document.createElementNS(N,"svg");svg.setAttribute("viewBox","0 0 280 140");svg.setAttribute("class","g");s.append(svg);
  const add=(t,a,text)=>{const e=document.createElementNS(N,t);for(const k in a)e.setAttribute(k,a[k]);if(text!==undefined)e.textContent=text;svg.append(e)};
  n.forEach((v,i)=>{const h=v/max*100,x=i*20+3;add("rect",{x,y:120-h,width:14,height:h,fill:"#e8c25a"});add("text",{x:x+7,y:115-h,fill:"#fff","font-size":8,"text-anchor":"middle"},v);add("text",{x:x+7,y:133,fill:"#aab","font-size":7,"text-anchor":"middle"},days[i].getDate())})}
+$("showPw").onclick=()=>{const visible=$("pw").type==="password";$("pw").type=visible?"text":"password";$("showPw").textContent=visible?"🙈":"👁";$("showPw").setAttribute("aria-label",visible?"पासवर्ड छिपाएँ":"पासवर्ड दिखाएँ")};
+$("forgot").onclick=run(async()=>{const email=$("em").value.trim();if(!email)throw new Error("पहले Admin email लिखिए");await U.sendPasswordResetEmail(auth,email);say("Password reset link ईमेल पर भेज दिया गया है।")});
 $("in").onclick=run(()=>U.signInWithEmailAndPassword(auth,$("em").value.trim(),$("pw").value));
 U.onAuthStateChanged(auth,async u=>{
  stops.forEach(f=>f());stops=[];$("app").textContent="";$("login").hidden=!!u;say("");if(!u)return;
