@@ -9,6 +9,10 @@
         android:roundIcon="@drawable/ic_launcher"
         android:usesCleartextTraffic="false">
 
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="ca-app-pub-1062238867606015~9107090289" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true">
