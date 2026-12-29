@@ -20,6 +20,9 @@ jobs:
       - name: Checkout source
         uses: actions/checkout@v4
 
+      - name: Apply new logo
+        run: unzip -o easy-earn-logo.zip
+
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
