@@ -1382,5 +1382,46 @@ html:root:not(.ee-light) body :is(#_a#_b#_c,.band,.gl,.pm,.gc2,.q,.mn,.game-line
  };
 })();
 </script>
+<script id="ee-bitlabs">
+(function(){
+var TOKEN="aeea061a-4813-48c5-9d8a-8e4cb847c9aa",list=[];
+var g=function(i){return document.getElementById(i)},uid=function(){return window.EE&&EE.uid};
+window.survey=function(){
+ if(!uid()){toast("Pehle login karein");return}
+ var o=document.createElement("div");o.style.cssText="position:fixed;inset:0;z-index:99999;background:#1b1140;display:flex;flex-direction:column";
+ o.innerHTML='<button class="bt s" style="margin:8px;align-self:flex-start">✕ Easy Earn</button><iframe style="flex:1;border:0;width:100%" src="https://web.bitlabs.ai/?token='+TOKEN+'&uid='+encodeURIComponent(uid())+'"></iframe>';
+ o.firstChild.onclick=function(){o.remove()};document.body.appendChild(o);
+};
+function sum(s){return "₹"+list.filter(function(x){return x.status===s}).reduce(function(a,x){return a+x.reward},0).toFixed(2)}
+function paint(){
+ var b=document.querySelector('[onclick^="survey("]'),box=g("ee-sv");
+ if(b&&!box){var row=b.closest(".q"),p=row.parentNode;box=document.createElement("div");box.id="ee-sv";p.insertBefore(box,row);[].forEach.call(p.querySelectorAll('[onclick^="survey("]'),function(x){x.closest(".q").style.display="none"})}
+ if(!box)return;
+ var h='<div class="gl"><b>Available Surveys</b><div class="mu">Reward aur time har survey par likha hota hai.</div><button class="bt g w" onclick="survey()">Surveys kholein</button></div><div class="gl" style="margin-top:10px">Pending: '+sum("pending")+'<br>Approved: '+sum("approved")+'<br>Withdrawable Cash: ₹'+(Number(window.EE&&EE.w&&EE.w.cashBalance)||0).toFixed(2)+'</div><div class="gl" style="margin-top:10px"><b>Survey History</b>'+(list.map(function(x){return '<div class="mu">'+new Date(x.at).toLocaleDateString("en-IN")+" · ₹"+x.reward.toFixed(2)+" · "+x.status+'</div>'}).join("")||'<div class="mu">Abhi koi survey nahi</div>')+'</div>';
+ if(box._h!==h){box._h=h;box.innerHTML=h}
+}
+window.eeSetSurveys=function(a){list=a.sort(function(x,y){return y.at-x.at});paint()};
+new MutationObserver(paint).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
+<script id="ee-rewarded">
+(function(){
+window.eeSponsored=function(n,done){if(done)done()};
+var busy=false;
+window.eeWatchAd=function(){
+ if(!window.EE||!EE.uid){toast("Pehle login karein");return}
+ if(!window.EEAds){toast("Ad sirf nayi APK mein chalega");return}
+ if(busy)return;busy=true;toast("Ad load ho raha hai...");EEAds.show(EE.uid);
+};
+window.eeAdResult=function(r){busy=false;toast(r==="earned"?"Ad poora hua. Coins verify hokar judenge.":"Abhi ad available nahi hai")};
+function paint(){
+ [].forEach.call(document.querySelectorAll(".q"),function(q){
+  if(q.id!=="ee-watch"&&/Watch 1 Video/.test(q.textContent)){q.style.display="none";
+   if(!document.getElementById("ee-watch")){var d=document.createElement("div");d.id="ee-watch";d.className="gl";d.innerHTML='<b>Rewarded video</b><div class="mu">Poora ad dekhne par Play Coins (cash mein nahi badalte).</div><button class="bt g w" onclick="eeWatchAd()">Watch Ad</button>';q.parentNode.insertBefore(d,q)}}
+ });
+}
+new MutationObserver(paint).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
 </body>
 </html>
