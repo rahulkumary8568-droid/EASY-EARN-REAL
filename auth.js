@@ -233,6 +233,12 @@ btns.forEach(b => b.onclick = () => msg("Login is still loading. Please wait."))
     }, e => console.warn("qrs", e.code));
 
     F.onSnapshot(
+      F.query(F.collection(db, "surveyTransactions"), F.where("uid", "==", u.uid)),
+      q => window.eeSetSurveys && window.eeSetSurveys(q.docs.map(d => d.data())),
+      e => console.warn("surveys", e.code)
+    );
+
+    F.onSnapshot(
       F.doc(db, "wallets", u.uid),
       s => {
         const w = { ...(s.data() || {}) };
