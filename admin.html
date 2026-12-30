@@ -29,7 +29,7 @@ const [A,U,F]=await Promise.all(["app","auth","firestore"].map(n=>import(V+n+".j
 const app=A.initializeApp(cfg),auth=U.getAuth(app),db=F.getFirestore(app);
 $("showPw").addEventListener("click",()=>{const p=$("pw"),show=p.type==="password";p.type=show?"text":"password";$("showPw").textContent=show?"🙈":"👁";$("showPw").setAttribute("aria-label",show?"Hide password":"Show password");$("showPw").title=show?"Hide password":"Show password";});
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),rs=n=>"₹"+(+n||0).toLocaleString("en-IN"),when=t=>t?.toDate?t.toDate().toLocaleString("en-IN"):"";
-const all=async c=>(await F.getDocs(F.collection(db,c))).docs.map(d=>({id:d.id,...d.data()}));
+const all=async c=>{try{return (await F.getDocs(F.collection(db,c))).docs.map(d=>({id:d.id,...d.data()}))}catch(e){if(e.code==="permission-denied")throw new Error("Permission denied while reading Firestore collection: "+c+". Check admin role and Rules.");throw e}};
 const run=async f=>{say("");try{await f()}catch(e){say(e.code==="permission-denied"?"Permission denied. Check Firestore rules.":e.message)}};
 let me,tab="Dashboard",D={};
 const boss=()=>["admin","main"].includes(String(me.role||"").trim().toLowerCase()),del=(c,i)=>`<button data-del="${c}" data-id="${esc(i)}">Remove</button>`;
@@ -126,10 +126,10 @@ $("view").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)
 })});
 let logged="";
 U.onAuthStateChanged(auth,u=>run(async()=>{
- $("app").style.display="none";$("gate").style.display="grid";$("view").innerHTML="";if(!u){logged="";return}
+ $("app").style.display="none";$("gate").style.display=u?"none":"grid";$("view").innerHTML="";if(!u){logged="";return}
  const s=await F.getDoc(F.doc(db,"admins",u.uid)).catch(()=>null);
  if(!s?.exists()){say("Not an admin account. Your User ID: "+u.uid);await U.signOut(auth);return}
- me=s.data();const role=String(me.role||"").trim().toLowerCase();if(!["admin","main","super admin","super"].includes(role)){say("Admin permission missing. Firestore admins/"+u.uid+" has an unsupported role.");await U.signOut(auth);return}if(role==="main")me.role="Admin";if(role==="super")me.role="Super Admin";$("gate").style.display="none";$("app").style.display="block";
- if(logged!==u.uid){logged=u.uid;await F.addDoc(F.collection(db,"logins"),{email:u.email,device:navigator.userAgent.slice(0,80),at:F.serverTimestamp()})}
+ me=s.data();const role=String(me.role||"").trim().toLowerCase();if(!["main","super"].includes(role)){say("Admin role mismatch: admins/"+u.uid+" has role \""+role+"\". Firestore Rules require exactly main or super. Update this document role.");await U.signOut(auth);return}if(role==="main")me.role="Admin";if(role==="super")me.role="Super Admin";$("gate").style.display="none";$("app").style.display="block";
+ if(logged!==u.uid){logged=u.uid;await F.addDoc(F.collection(db,"logins"),{email:u.email,device:navigator.userAgent.slice(0,80),at:F.serverTimestamp()}).catch(e=>{if(e.code==="permission-denied")throw new Error("Permission denied writing logins. Confirm admins/"+u.uid+" role is main or super.");throw e})}
  await load()}));
 </script></body></html>
