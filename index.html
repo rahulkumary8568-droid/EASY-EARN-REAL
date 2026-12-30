@@ -1382,23 +1382,5 @@ html:root:not(.ee-light) body :is(#_a#_b#_c,.band,.gl,.pm,.gc2,.q,.mn,.game-line
  };
 })();
 </script>
-<script>
-/* Plans are switched off for now. Set window.EE_PLANS=true before this script to bring them back. */
-(function(){
- if(window.EE_PLANS)return;
- function hide(e){if(e&&e.style.display!=="none")e.style.setProperty("display","none","important")}
- function all(q){return Array.prototype.slice.call(document.querySelectorAll(q))}
- function run(){
-  all('[onclick^="dualBuy"],[onclick^="goPro"],#s-profile .pm').forEach(hide);
-  all('.scr .gl').forEach(function(e){if(/Premium (Redeem|Plan Comparison|Pass)/.test(e.textContent)&&!/Dual Wallet/.test(e.textContent)&&!e.querySelector('.gl .gl'))hide(e)});
-  all('#s-home button').forEach(function(e){if(e.textContent.trim()==="Premium")hide(e)});
-  all('#s-home .car>*').forEach(function(e){if(/premium/i.test(e.textContent))hide(e)});
-  all('#s-spin .mu').forEach(function(e){if(/^Odds:/.test(e.textContent.trim()))hide(e)});
-  all('#eeDisclaimerShade li').forEach(function(e){if(/^\s*(Premium|Cancellation)/.test(e.textContent))hide(e)});
-  all('.scr .mu,#eeDisclaimerShade li').forEach(function(e){if(e.children.length>1)return;var w=document.createTreeWalker(e,4),n;while((n=w.nextNode())){var v=n.nodeValue.replace(/\s*Premium: 1 ad[^.]*\.?/,"").replace(/Normal ₹99, Premium ₹49/,"₹99").replace(/ \(Premium ₹49\)/,"").replace(/\s*\(Premium 400\)/,"");if(v!==n.nodeValue)n.nodeValue=v}});
- }
- new MutationObserver(run).observe(document.body,{childList:true,subtree:true});run();
-})();
-</script>
 </body>
 </html>
