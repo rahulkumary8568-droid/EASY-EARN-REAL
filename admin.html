@@ -120,7 +120,7 @@ $("view").addEventListener("submit",e=>{e.preventDefault();const f=Object.fromEn
  await load();say("Saved.")})});
 $("view").addEventListener("input",e=>{if(e.target.id==="userSearch"){const q=e.target.value.toLowerCase();$("userRows").querySelectorAll("tr:not(:first-child)").forEach(r=>r.style.display=r.textContent.toLowerCase().includes(q)?"":"none")}});
 $("view").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const u=auth.currentUser;run(async()=>{
- if(b.dataset.sv){await survey(b.dataset.sv);return}
+ if(b.dataset.sv){const save=b.dataset.sv==="save";try{await survey(b.dataset.sv);alert(save?"✅ Survey setting save ho gayi":"✅ Approve ho gaya")}catch(e){alert("❌ Save nahi hua: "+(e.code==="permission-denied"?"permission-denied. Firebase mein naye Firestore Rules Publish karein.":(e.code||e.message)));throw e}return}
  if(b.dataset.account){await accountView(b.dataset.account);return}
  if(b.dataset.g){gv=b.dataset.g;draw();return}
  if(b.dataset.del){if(!confirm("Remove this item?"))return;const t=F.writeBatch(db);t.delete(F.doc(db,b.dataset.del,b.dataset.id));log(t,"Removed from "+b.dataset.del+": "+b.dataset.id);await t.commit();await load()}
