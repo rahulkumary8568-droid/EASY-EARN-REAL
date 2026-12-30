@@ -132,8 +132,12 @@ U.onAuthStateChanged(auth,u=>run(async()=>{
  notice="";say("Admin access check ho raha hai...");
  if(String(u.email||"").toLowerCase()!=="rahulkumary8568@gmail.com"){await deny("Access denied. Is email ko admin permission nahi hai.");return}
  if(!u.emailVerified){await U.sendEmailVerification(u).catch(()=>{});await deny("Email verify karein: inbox/spam me aaya link kholein, phir dobara login karein.");return}
+ const tk=await u.getIdTokenResult(true);
+ try{await F.getDocs(F.query(F.collection(db,"audit"),F.limit(1)))}
+ catch(e){await deny(e.code==="permission-denied"?"Firestore Rules abhi block kar rahe hain. Project easy-earn-real-80d0f me naya firestore.rules Publish karein. (Email: "+u.email+", verified: "+tk.claims.email_verified+")":"Firestore error: "+(e.code||e.message));return}
  me={role:"Admin"};const s=await F.getDoc(F.doc(db,"admins",u.uid)).catch(()=>null);if(s?.exists())me.adminId=s.data().adminId;
  say("");$("gate").style.display="none";$("app").style.display="block";
  if(logged!==u.uid){logged=u.uid;await F.addDoc(F.collection(db,"logins"),{email:u.email,device:navigator.userAgent.slice(0,80),at:F.serverTimestamp()}).catch(()=>{})}
  await load()}));
 </script></body></html>
+
