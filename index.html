@@ -519,7 +519,7 @@ function eeHit(v){if(GM.done)return;GM.coin=Math.min(10,(GM.coin||0)+v*5);$("gtm
 window.eeHit=eeHit;
 function eeCollect(name,amt){var give=function(){if(window.eeBackend)claim("game",{event:"end",game:name,amount:amt,maxPerGame:10});else toast("Server not connected")};
  var claim=window.eeClaim;
- window.eeSponsored(1,give);}
+ window.eeReward(give);}
 function begin(i){var g=G[i],st=$("gst"),df=Math.min(2,1+(Math.max(1,S.lv)-1)*.09);st.innerHTML="";GM.left=g[4];
  var ui={sc:function(v){GM.score=v;$("gsc").textContent=v},lv:function(n,m){$("ghint").innerHTML=m?Array(m).join(",").split(",").map(function(_,k){return '<span class="ht'+(k<n?"":" off")+'">♥</span>'}).join(""):""},time:function(){}};
  GM.tm=null;GM.stop=g[6](st,finishGame,ui,df)}
@@ -1317,8 +1317,8 @@ html:root body #om *:not(button){color:#fff}
  var MAX=1000;
  function today(){var d=new Date().toDateString(),v;try{v=JSON.parse(localStorage.getItem("ee_earned"))}catch(e){}return v&&v.d===d?v:{d:d,n:0}}
  function due(){var q=0;try{q=(+localStorage.getItem("ee_quits")||0)+1;localStorage.setItem("ee_quits",q)}catch(e){}return !(S.pro&&q%2)}
- window.eeAdBreak=function(){if(due())window.eeSponsored(1,function(){})};
- window.eeGameEnd=function(){render();if(due())window.eeSponsored(1,function(){})};
+ window.eeAdBreak=function(){if(due())window.eeInter()};
+ window.eeGameEnd=function(){render();if(due())window.eeInter()};
  window.streak=function(){if(!window.eeBackend)return toast(wait);claim("daily")};
  var oldSpin=window.spin;if(oldSpin)window.spin=function(){if(!window.eeBackend)return toast(wait);return oldSpin.apply(this,arguments)};
  var oldTask=window.task;window.task=function(i){if(i===0&&window.eeBackend)return claim("video");toast(window.eeBackend?"Not available yet.":wait)};
@@ -1375,7 +1375,7 @@ html:root:not(.ee-light) body :is(#_a#_b#_c,.band,.gl,.pm,.gc2,.q,.mn,.game-line
  var busy=false,turn=0;
  window.spin=function(){
   if(busy)return;
-  if(!(S.sp>0)){if((S.sps||0)>=5)return;busy=true;window.eeSponsored(1,function(){busy=false;S.sp=1;S.sps=(S.sps||0)+1;render()});return}
+  if(!(S.sp>0)){if((S.sps||0)>=5)return;busy=true;window.eeReward(function(){busy=false;S.sp=1;S.sps=(S.sps||0)+1;render()},function(){busy=false});return}
   busy=true;S.sp--;render();turn+=1800+Math.floor(Math.random()*8)*45;
   var w=document.getElementById("wh");if(w){w.style.transition="transform 4s cubic-bezier(.15,.8,.2,1)";w.style.transform="rotate("+turn+"deg)"}
   setTimeout(function(){window.eeSponsored(1,function(){busy=false;if(window.eeBackend&&window.eeShowRealAd)window.eeClaim("spin",{});render()})},4200);
@@ -1407,13 +1407,23 @@ new MutationObserver(paint).observe(document.body,{childList:true,subtree:true})
 <script id="ee-rewarded">
 (function(){
 window.eeSponsored=function(n,done){if(done)done()};
-var busy=false;
+var wait=null,busy=false;
+window.eeInter=function(){if(window.EEAds&&EEAds.inter)EEAds.inter()};
+window.eeReward=function(ok,fail){
+ if(!window.EEAds||busy){toast("Ad abhi available nahi hai");if(fail)fail();return}
+ busy=true;wait={ok:ok,fail:fail};toast("Ad load ho raha hai...");EEAds.show("no.credit");
+};
+setInterval(function(){if(window.EEAds&&EEAds.premium)EEAds.premium(!!(window.S&&S.pro))},3000);
 window.eeWatchAd=function(){
  if(!window.EE||!EE.uid){toast("Pehle login karein");return}
  if(!window.EEAds){toast("Ad sirf nayi APK mein chalega");return}
  if(busy)return;busy=true;toast("Ad load ho raha hai...");EEAds.show(EE.uid);
 };
-window.eeAdResult=function(r){busy=false;toast(r==="earned"?"Ad poora hua. Coins verify hokar judenge.":"Abhi ad available nahi hai")};
+window.eeAdResult=function(r){
+ busy=false;var w=wait;wait=null;
+ if(w){if(r==="earned")w.ok();else{toast("Ad poora nahi hua ya available nahi hai");if(w.fail)w.fail()}return}
+ toast(r==="earned"?"Ad poora hua. Coins verify hokar judenge.":"Abhi ad available nahi hai");
+};
 function paint(){
  [].forEach.call(document.querySelectorAll(".q"),function(q){
   if(q.id!=="ee-watch"&&/Watch 1 Video/.test(q.textContent)){q.style.display="none";
